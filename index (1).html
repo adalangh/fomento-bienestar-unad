@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan de Fomento de Bienestar | Red de Gestores Integrales de Bienestar - Fase II (UNAD)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            pfb: {
+              navy: '#0B3568',
+              navyDark: '#072448',
+              orange: '#F37021',
+              orangeHover: '#D95D14',
+              green: '#1C8E4B',
+              lime: '#6CC24A',
+              sky: '#009FE3',
+              surface: '#F4F7FB',
+              border: '#DCE5F0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F4F7FB;
+      color: #1E293B;
+    }
+    .pfb-shadow {
+      box-shadow: 0 10px 28px -6px rgba(11, 53, 104, 0.12), 0 4px 10px -4px rgba(11, 53, 104, 0.06);
+    }
+    .pfb-card-active {
+      border: 2.5px solid #F37021;
+      box-shadow: 0 20px 38px -10px rgba(243, 112, 33, 0.24), 0 8px 16px -6px rgba(11, 53, 104, 0.12);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #EEF2F7;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #0B3568;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-pfb-orange selection:text-white">
+
+  <!-- BARRA SUPERIOR INSTITUCIONAL -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pfb-border shadow-sm">
+    <!-- Franja multicolor oficial Plan de Fomento -->
+    <div class="h-1.5 w-full flex">
+      <div class="w-1/4 bg-pfb-navy"></div>
+      <div class="w-1/4 bg-pfb-sky"></div>
+      <div class="w-1/4 bg-pfb-green"></div>
+      <div class="w-1/4 bg-pfb-orange"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Logotipo Oficial Plan de Fomento de Bienestar -->
+      <a href="#inicio" onclick="resetFilters()" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-12 h-12 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hojas inferiores -->
+            <path d="M58 108C34 104 16 86 14 62C34 65 50 78 58 108Z" fill="#0B3568"/>
+            <path d="M56 108C40 94 34 76 38 58C49 69 55 86 56 108Z" fill="#009FE3"/>
+            <path d="M62 108C86 104 104 86 106 62C86 65 70 78 62 108Z" fill="#1C8E4B"/>
+            <path d="M64 108C80 94 86 76 82 58C71 69 65 86 64 108Z" fill="#6CC24A"/>
+            <!-- Brotes centrales -->
+            <path d="M60 94C48 79 48 61 60 47C72 61 72 79 60 94Z" fill="#F37021"/>
+            <path d="M47 86C37 74 37 59 46 48C54 59 54 74 47 86Z" fill="#1C8E4B"/>
+            <path d="M73 86C83 74 83 59 74 48C66 59 66 74 73 86Z" fill="#009FE3"/>
+            <!-- Figuras humanas entrelazadas -->
+            <circle cx="43" cy="21" r="7.5" fill="#0B3568"/>
+            <path d="M23 36C33 28 49 28 60 36C51 42 36 42 23 36Z" fill="#0B3568"/>
+            <circle cx="77" cy="21" r="7.5" fill="#F37021"/>
+            <path d="M97 36C87 28 71 28 60 36C69 42 84 42 97 36Z" fill="#F37021"/>
+            <circle cx="19" cy="46" r="6.5" fill="#009FE3"/>
+            <path d="M16 55C23 47 32 45 41 48C33 54 24 58 16 55Z" fill="#009FE3"/>
+            <circle cx="101" cy="46" r="6.5" fill="#0B3568"/>
+            <path d="M104 55C97 47 88 45 79 48C87 54 96 58 104 55Z" fill="#1C8E4B"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-extrabold text-pfb-navy text-base sm:text-lg tracking-tight">PLAN DE FOMENTO DE</span>
+            <span class="font-extrabold text-pfb-orange text-base sm:text-lg tracking-tight">BIENESTAR</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-[11px] sm:text-xs font-bold text-pfb-navy tracking-wide">RED DE GESTORES INTEGRALES DE BIENESTAR</span>
+            <span class="bg-pfb-navy text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">FASE II</span>
+          </div>
+          <div class="mt-1 h-1 w-44 rounded-full flex overflow-hidden">
+            <span class="w-1/4 bg-pfb-navy"></span>
+            <span class="w-1/4 bg-pfb-sky"></span>
+            <span class="w-1/4 bg-pfb-green"></span>
+            <span class="w-1/4 bg-pfb-orange"></span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Navegación y Estado de Sesión -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Badge de Rol Actual (Visitante o Usuario Autenticado) -->
+        <div id="roleBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-pfb-sky"></span>
+          <span>Modo Visitante</span>
+        </div>
+
+        <!-- Controles cuando NO hay sesión iniciada (Visitante) -->
+        <div id="guestControls" class="flex items-center gap-2">
+          <button onclick="openAuthModal('login')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pfb-navy hover:bg-pfb-navyDark text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+            </svg>
+            <span>Iniciar Sesión</span>
+          </button>
+        </div>
+
+        <!-- Controles cuando SÍ hay sesión iniciada (Gestor / Equipo) -->
+        <div id="userControls" class="hidden items-center gap-2 sm:gap-3">
+          <button onclick="openFormModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pfb-orange hover:bg-pfb-orangeHover text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            <span>Subir Propuesta</span>
+          </button>
+
+          <div class="flex items-center gap-2 bg-pfb-surface border border-pfb-border px-3 py-1.5 rounded-xl">
+            <div class="w-7 h-7 rounded-full bg-pfb-green text-white font-extrabold text-xs flex items-center justify-center uppercase" id="userAvatarInitials">U</div>
+            <div class="hidden sm:block text-left leading-tight">
+              <p id="userDisplayEmail" class="text-xs font-bold text-pfb-navy max-w-[140px] truncate">usuario@unad.edu.co</p>
+              <p class="text-[10px] font-semibold text-pfb-green">Gestor Autenticado</p>
+            </div>
+            <button onclick="handleLogout()" title="Cerrar Sesión" class="ml-1 p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE ESTADO DE CONEXIÓN SUPABASE -->
+  <div id="dbStatusBanner" class="bg-pfb-navy text-white text-xs py-1.5 px-4 text-center flex items-center justify-center gap-2">
+    <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-pfb-lime animate-pulse"></span>
+    <span id="dbStatusText">Conectando con Supabase (vnwtzktnxraxpmorgkhy.supabase.co)...</span>
+  </div>
+
+  <!-- SECCIÓN HERO / ENCABEZADO DE PLATAFORMA -->
+  <main id="inicio" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <section class="text-center max-w-3xl mx-auto mb-8">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-pfb-border shadow-xs mb-3">
+        <span class="w-2 h-2 rounded-full bg-pfb-orange"></span>
+        <span class="text-xs font-bold text-pfb-navy uppercase tracking-wider">Universidad Nacional Abierta y a Distancia • UNAD</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-pfb-navy tracking-tight leading-tight">
+        Vitrina de Propuestas e Iniciativas de <span class="text-pfb-orange">Emprendimiento Sostenible</span>
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-slate-600">
+        Explora en el carrusel los productos desarrollados por los equipos de la <strong>Red de Gestores Integrales de Bienestar (Fase II)</strong>, sus fichas técnicas completas, fotografías de producto y videos de elaboración.
+      </p>
+
+      <!-- Barra de información Visitante vs Gestor -->
+      <div id="visitorHintBar" class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-pfb-border px-4 py-2 rounded-2xl text-xs text-slate-600 shadow-xs">
+        <span class="font-bold text-pfb-sky">Vista de Visitante:</span>
+        <span>Puedes explorar todas las fichas, fotos y videos libremente. ¿Eres integrante de un grupo?</span>
+        <button onclick="openAuthModal('login')" class="font-extrabold text-pfb-orange hover:underline cursor-pointer">Inicia sesión para subir o editar tu propuesta →</button>
+      </div>
+    </section>
+
+    <!-- BARRA DE FILTROS Y BÚSQUEDA -->
+    <section class="bg-white rounded-2xl p-4 border border-pfb-border pfb-shadow mb-8">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <!-- Buscador -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+          </svg>
+          <input id="searchInput" type="text" oninput="applyFilters()" placeholder="Buscar por equipo, producto derivado, territorio o problemática..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-pfb-surface border border-pfb-border text-sm focus:outline-none focus:border-pfb-sky focus:bg-white transition" />
+        </div>
+
+        <!-- Filtro por Material -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="materialFilter" onchange="applyFilters()" class="px-3.5 py-2.5 rounded-xl bg-pfb-surface border border-pfb-border text-xs sm:text-sm font-semibold text-pfb-navy focus:outline-none focus:border-pfb-sky cursor-pointer">
+            <option value="ALL">Todos los materiales</option>
+            <option value="Plástico">Plástico</option>
+            <option value="Cartón">Cartón</option>
+            <option value="Tela">Tela</option>
+            <option value="Otro">Otro material</option>
+          </select>
+
+          <!-- Botón Mis Propuestas (visible solo si hay sesión) -->
+          <button id="myProposalsFilterBtn" onclick="toggleMyProposalsFilter()" class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-pfb-navy text-pfb-navy font-bold text-xs sm:text-sm hover:bg-pfb-navy hover:text-white transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+            </svg>
+            <span>Mis Propuestas</span>
+          </button>
+
+          <span id="resultsCounter" class="text-xs font-bold text-slate-500 px-2">0 propuestas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARRUSEL PRINCIPAL DE PROPUESTAS -->
+    <section aria-label="Carrusel de Propuestas" class="relative">
+      <!-- Estado de carga -->
+      <div id="loadingState" class="hidden py-16 text-center">
+        <div class="w-10 h-10 border-4 border-pfb-navy border-t-pfb-orange rounded-full animate-spin mx-auto"></div>
+        <p class="mt-3 text-sm font-semibold text-pfb-navy">Cargando propuestas desde la base de datos...</p>
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="emptyState" class="hidden bg-white rounded-3xl border border-pfb-border p-12 text-center pfb-shadow">
+        <div class="w-16 h-16 rounded-2xl bg-pfb-surface text-pfb-navy flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-pfb-navy">No se encontraron propuestas con estos filtros</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Intenta limpiar la búsqueda o inicia sesión con tu cuenta de equipo para registrar una nueva ficha.</p>
+        <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-pfb-navy text-white text-xs font-bold hover:bg-pfb-navyDark transition cursor-pointer">Restablecer filtros</button>
+      </div>
+
+      <!-- Contenedor del Carrusel -->
+      <div id="carouselWrapper" class="relative">
+        <!-- Botón Anterior -->
+        <button id="prevSlideBtn" onclick="moveCarousel(-1)" aria-label="Anterior" class="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-pfb-border text-pfb-navy hover:bg-pfb-navy hover:text-white shadow-lg items-center justify-center transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+          </svg>
+        </button>
+
+        <!-- Grid / Track de Tarjetas -->
+        <div id="carouselTrack" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-all duration-300">
+          <!-- Las tarjetas se renderizan dinámicamente con JS -->
+        </div>
+
+        <!-- Botón Siguiente -->
+        <button id="nextSlideBtn" onclick="moveCarousel(1)" aria-label="Siguiente" class="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-pfb-border text-pfb-navy hover:bg-pfb-navy hover:text-white shadow-lg items-center justify-center transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </button>
+
+        <!-- Controles inferiores móviles + Paginación por puntos -->
+        <div class="mt-7 flex items-center justify-center gap-4">
+          <button onclick="moveCarousel(-1)" class="md:hidden p-2 rounded-full bg-white border border-pfb-border text-pfb-navy shadow-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+          </button>
+          <div id="carouselDots" class="flex items-center gap-2"></div>
+          <button onclick="moveCarousel(1)" class="md:hidden p-2 rounded-full bg-white border border-pfb-border text-pfb-navy shadow-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-pfb-navy text-white mt-14 border-t-4 border-pfb-orange">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <p class="font-extrabold text-sm">Plan de Fomento de Bienestar • Red de Gestores Integrales de Bienestar (Fase II)</p>
+        <p class="text-slate-300 mt-0.5">Universidad Nacional Abierta y a Distancia (UNAD) • Plataforma Multiusuario de Emprendimiento Sostenible</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-full bg-white/10 font-semibold">Supabase Cloud DB</span>
+        <span class="px-2.5 py-1 rounded-full bg-pfb-green/30 text-pfb-lime font-semibold">Modo Visitante & Gestores</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: VISOR DETALLADO DE PROPUESTA (FICHAS + 4 FOTOS + VIDEO)       -->
+  <!-- ===================================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full mx-auto my-4 overflow-hidden shadow-2xl border border-pfb-border animate-fadeIn">
+      <!-- Encabezado Modal -->
+      <div class="bg-pfb-navy text-white px-6 py-5 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="detailBadgeEquipo" class="px-3 py-0.5 rounded-full bg-pfb-orange text-white text-xs font-extrabold">Equipo</span>
+            <span id="detailBadgeFecha" class="px-2.5 py-0.5 rounded-full bg-white/15 text-slate-200 text-xs font-semibold">Fecha</span>
+            <span id="detailOwnerTag" class="hidden px-2.5 py-0.5 rounded-full bg-pfb-green text-white text-xs font-bold">Tu Propuesta</span>
+          </div>
+          <h2 id="detailTitle" class="text-xl sm:text-2xl font-extrabold leading-snug">Título del Producto</h2>
+          <p id="detailTerritorio" class="text-xs sm:text-sm text-sky-200 mt-1 flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+            <span>Territorio</span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Botón Editar visible solo para el dueño -->
+          <button id="detailEditBtn" onclick="editCurrentProposal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pfb-orange hover:bg-pfb-orangeHover text-white text-xs font-extrabold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+            <span>Editar Ficha</span>
+          </button>
+
+          <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas de Navegación del Visor -->
+      <div class="bg-pfb-surface border-b border-pfb-border px-6 flex flex-wrap gap-2 pt-3">
+        <button id="tabBtn1" onclick="switchDetailTab(1)" class="px-4 py-2.5 rounded-t-xl font-extrabold text-xs sm:text-sm border-b-2 border-pfb-orange text-pfb-navy bg-white cursor-pointer">
+          1. Ficha de Ideación de Producto
+        </button>
+        <button id="tabBtn2" onclick="switchDetailTab(2)" class="px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm border-b-2 border-transparent text-slate-600 hover:text-pfb-navy cursor-pointer">
+          2. Identidad y Diseño del Logo
+        </button>
+        <button id="tabBtn3" onclick="switchDetailTab(3)" class="px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm border-b-2 border-transparent text-slate-600 hover:text-pfb-navy cursor-pointer flex items-center gap-1.5">
+          <span>3. Fotos del Producto y Video</span>
+          <span id="mediaCountBadge" class="px-1.5 py-0.2 rounded-full bg-pfb-green text-white text-[10px]">0</span>
+        </button>
+      </div>
+
+      <!-- Contenido de las Pestañas -->
+      <div class="p-6 max-h-[72vh] overflow-y-auto custom-scrollbar">
+        <!-- PESTAÑA 1: FICHA DE IDEACIÓN DE PRODUCTO -->
+        <div id="detailTab1" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-pfb-surface p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-navy text-white text-[11px] font-extrabold mb-2">1. PROBLEMÁTICA IDENTIFICADA</span>
+              <p id="dProblematica" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="bg-pfb-surface p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-green text-white text-[11px] font-extrabold mb-2">2. PRODUCTO O SOLUCIÓN PROPUESTA</span>
+              <p id="dSolucion" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-sky text-white text-[11px] font-extrabold mb-2">3. MATERIAL UTILIZADO</span>
+              <div id="dMateriales" class="flex flex-wrap gap-1.5 mt-1"></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border md:col-span-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-orange text-white text-[11px] font-extrabold mb-2">4. PRODUCTO DERIVADO DEL MATERIAL</span>
+              <p id="dProductoDerivado" class="text-sm font-semibold text-pfb-navy leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="bg-pfb-surface p-4 rounded-2xl border border-pfb-border">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-navy text-white text-[11px] font-extrabold mb-2">5. COMUNIDAD O TERRITORIO DE IMPACTO</span>
+            <p id="dComunidad" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-green text-white text-[11px] font-extrabold mb-3">6. BOSQUEJO DEL PRODUCTO FINAL</span>
+            <div id="dBosquejoContainer" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center min-h-[200px]"></div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: IDENTIDAD DE LA EMPRESA Y LOGO -->
+        <div id="detailTab2" class="hidden space-y-5">
+          <div class="bg-pfb-surface p-5 rounded-2xl border border-pfb-border">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-navy text-white text-[11px] font-extrabold mb-2">1. LA EMPRESA Y SUS VALORES</span>
+            <h3 id="dEmpresaNombre" class="text-lg font-extrabold text-pfb-navy"></h3>
+            <p id="dEmpresaOfrece" class="text-sm text-slate-700 mt-1"></p>
+            <div class="mt-3">
+              <p class="text-xs font-bold text-slate-500 uppercase mb-1.5">Tres valores que guían a la empresa:</p>
+              <div id="dValores" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-orange text-white text-[11px] font-extrabold mb-2">2. COLORES ELEGIDOS</span>
+              <div id="dColores" class="space-y-2 mt-2"></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-sky text-white text-[11px] font-extrabold mb-2">3. ELEMENTOS DEL LOGO</span>
+              <div id="dElementosLogo" class="flex flex-wrap gap-1.5 mt-1"></div>
+              <p class="text-xs font-bold text-slate-500 uppercase mt-3">¿Qué representa el elemento principal?</p>
+              <p id="dRepresenta" class="text-sm text-slate-700 mt-1"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold mb-2">4. PRIMERA IDEA DEL LOGO</span>
+              <div id="dPrimeraIdeaContainer" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center min-h-[180px]"></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-pfb-green text-white text-[11px] font-extrabold mb-2">5. BOSQUEJO FINAL DEL LOGO</span>
+              <div id="dBosquejoFinalContainer" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center min-h-[180px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: GALERÍA DE HASTA 4 FOTOS DEL PRODUCTO Y VIDEO DE ELABORACIÓN -->
+        <div id="detailTab3" class="hidden space-y-6">
+          <!-- Video de elaboración -->
+          <div class="bg-pfb-surface p-5 rounded-2xl border border-pfb-border">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-pfb-orange text-white text-xs font-extrabold">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>VIDEO DE ELABORACIÓN DEL PRODUCTO</span>
+              </span>
+              <a id="dVideoExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-bold text-pfb-navy hover:text-pfb-orange underline">Abrir enlace original ↗</a>
+            </div>
+            <div id="dVideoContainer" class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200"></div>
+          </div>
+
+          <!-- Galería de hasta 4 fotos del producto -->
+          <div class="bg-white p-5 rounded-2xl border border-pfb-border">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-block px-3 py-1 rounded-lg bg-pfb-navy text-white text-xs font-extrabold">FOTOGRAFÍAS DEL PRODUCTO TERMINADO (MÁX. 4)</span>
+              <span id="dFotosCounter" class="text-xs font-bold text-slate-500">0 / 4 fotos</span>
+            </div>
+            <div id="dFotosGallery" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FORMULARIO CREAR / EDITAR PROPUESTA (MULTIUSUARIO)           -->
+  <!-- ===================================================================== -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full mx-auto my-4 overflow-hidden shadow-2xl border border-pfb-border">
+      <!-- Header -->
+      <div class="bg-pfb-navy text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-pfb-lime">Formulario Digital • Red de Gestores Fase II</span>
+          <h2 id="formModalTitle" class="text-lg sm:text-xl font-extrabold">Registrar Nueva Propuesta</h2>
+        </div>
+        <button onclick="closeFormModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Indicador de Pasos -->
+      <div class="bg-pfb-surface px-6 py-3 border-b border-pfb-border flex items-center gap-3">
+        <button type="button" id="stepPill1" onclick="goToFormStep(1)" class="flex-1 py-2 px-3 rounded-xl bg-pfb-navy text-white text-xs font-extrabold text-center transition cursor-pointer">
+          Paso 1: Ficha de Ideación, Fotos (4) y Video
+        </button>
+        <button type="button" id="stepPill2" onclick="goToFormStep(2)" class="flex-1 py-2 px-3 rounded-xl bg-white text-slate-600 border border-pfb-border text-xs font-bold text-center transition cursor-pointer">
+          Paso 2: Identidad de la Empresa y Logo
+        </button>
+      </div>
+
+      <form id="proposalForm" onsubmit="handleFormSubmit(event)" class="p-6 max-h-[75vh] overflow-y-auto custom-scrollbar space-y-6">
+        <input type="hidden" id="editProposalId" value="" />
+
+        <!-- PASO 1: FICHA DE IDEACIÓN + HASTA 4 FOTOS + VIDEO -->
+        <div id="formStep1" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">Nombre del Equipo *</label>
+              <input id="fEquipo" type="text" required placeholder="Ej: Eco-Arte Marino" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">Fecha *</label>
+              <input id="fFecha" type="text" required placeholder="Ej: 13/Diciembre/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">1. Problemática Identificada *</label>
+            <textarea id="fProblematica" rows="2" required placeholder="¿Qué situación o necesidad quieren atender y dónde ocurre?" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">2. Producto o Solución Propuesta *</label>
+            <textarea id="fSolucion" rows="2" required placeholder="¿Qué producto proponen para aportar a la solución?" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange"></textarea>
+          </div>
+
+          <div class="bg-pfb-surface p-4 rounded-2xl border border-pfb-border">
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-2">3. Material que Utilizarán *</label>
+            <div class="flex flex-wrap gap-4 text-sm">
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+                <input type="checkbox" name="fMaterial" value="Plástico" class="w-4 h-4 accent-pfb-green" /> Plástico
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+                <input type="checkbox" name="fMaterial" value="Cartón" class="w-4 h-4 accent-pfb-green" /> Cartón
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+                <input type="checkbox" name="fMaterial" value="Tela" class="w-4 h-4 accent-pfb-green" /> Tela
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+                <input type="checkbox" name="fMaterial" value="Otro" class="w-4 h-4 accent-pfb-green" /> Otro
+              </label>
+            </div>
+            <input id="fMaterialOtro" type="text" placeholder="Si marcaste Otro, especifica cuál..." class="mt-2.5 w-full px-3 py-2 rounded-xl bg-white border border-pfb-border text-xs focus:outline-none focus:border-pfb-sky" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">4. Producto Derivado del Material *</label>
+              <input id="fProductoDerivado" type="text" required placeholder="Ej: Cartucheras escolares con botellas PET..." class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">5. Comunidad o Territorio de Impacto *</label>
+              <input id="fTerritorio" type="text" required placeholder="Ej: Niños de Pueblito (Moñitos - Córdoba)" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+          </div>
+
+          <!-- 6. Bosquejo del producto -->
+          <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">6. Bosquejo del Producto Final (Imagen JPG/PNG)</label>
+            <input id="fBosquejoFile" type="file" accept="image/*" onchange="previewSingleImage(this, 'previewBosquejo')" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-pfb-navy file:text-white hover:file:bg-pfb-navyDark cursor-pointer" />
+            <div id="previewBosquejo" class="mt-3"></div>
+          </div>
+
+          <!-- EVIDENCIAS MULTIMEDIA: HASTA 4 FOTOS DEL PRODUCTO + ENLACE VIDEO -->
+          <div class="bg-pfb-surface p-5 rounded-2xl border-2 border-dashed border-pfb-sky/50 space-y-4">
+            <div>
+              <h4 class="text-sm font-extrabold text-pfb-navy flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-pfb-orange text-white text-[11px]">NUEVO</span>
+                <span>Galería del Producto Terminado (Hasta 4 Fotografías)</span>
+              </h4>
+              <p class="text-xs text-slate-600 mt-0.5">Sube hasta 4 fotos reales del proceso o producto finalizado. Puedes reemplazar o quitar fotos individualmente.</p>
+
+              <div class="mt-3 flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pfb-green hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                  <span>Agregar Fotos (Máx. 4)</span>
+                  <input id="fFotosProductoInput" type="file" accept="image/*" multiple onchange="handleProductPhotosSelect(this)" class="hidden" />
+                </label>
+                <span id="formFotosCount" class="text-xs font-bold text-pfb-navy">0 de 4 fotos cargadas</span>
+              </div>
+
+              <div id="formFotosPreviewGrid" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <div class="pt-2 border-t border-pfb-border">
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">Enlace del Video de Elaboración (YouTube, Vimeo o Google Drive)</label>
+              <input id="fVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=... o enlace de Drive" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="goToFormStep(2)" class="px-6 py-2.5 rounded-xl bg-pfb-navy hover:bg-pfb-navyDark text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+              Siguiente: Ficha de Identidad y Logo →
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 2: FICHA DE IDENTIDAD DE LA EMPRESA Y DISEÑO DEL LOGO -->
+        <div id="formStep2" class="hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">1. Nombre de la Empresa o Marca *</label>
+              <input id="fEmpresaNombre" type="text" required placeholder="Ej: MARÚ / Eco-Arte Marino" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">¿Qué ofrece o qué necesidad atiende? *</label>
+              <input id="fEmpresaOfrece" type="text" required placeholder="Accesorios escolares ecológicos..." class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+            </div>
+          </div>
+
+          <div class="bg-pfb-surface p-4 rounded-2xl border border-pfb-border">
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-2">Tres Valores que Guían a la Empresa *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="fValor1" type="text" required placeholder="1. Sostenibilidad" class="px-3 py-2 rounded-xl bg-white border border-pfb-border text-sm" />
+              <input id="fValor2" type="text" required placeholder="2. Solidaridad" class="px-3 py-2 rounded-xl bg-white border border-pfb-border text-sm" />
+              <input id="fValor3" type="text" required placeholder="3. Innovación social" class="px-3 py-2 rounded-xl bg-white border border-pfb-border text-sm" />
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-pfb-border space-y-3">
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase">2. Colores Elegidos y Qué Comunican</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="flex items-center gap-2 bg-pfb-surface p-2 rounded-xl">
+                <input id="fColorHex1" type="color" value="#0B3568" class="w-9 h-9 rounded-lg cursor-pointer border-0" />
+                <input id="fColorDesc1" type="text" placeholder="Ej: Azul marino - Confianza" class="w-full bg-white px-2.5 py-1.5 rounded-lg border border-pfb-border text-xs" />
+              </div>
+              <div class="flex items-center gap-2 bg-pfb-surface p-2 rounded-xl">
+                <input id="fColorHex2" type="color" value="#1C8E4B" class="w-9 h-9 rounded-lg cursor-pointer border-0" />
+                <input id="fColorDesc2" type="text" placeholder="Ej: Verde - Naturaleza" class="w-full bg-white px-2.5 py-1.5 rounded-lg border border-pfb-border text-xs" />
+              </div>
+              <div class="flex items-center gap-2 bg-pfb-surface p-2 rounded-xl">
+                <input id="fColorHex3" type="color" value="#F37021" class="w-9 h-9 rounded-lg cursor-pointer border-0" />
+                <input id="fColorDesc3" type="text" placeholder="Ej: Naranja - Energía" class="w-full bg-white px-2.5 py-1.5 rounded-lg border border-pfb-border text-xs" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-pfb-surface p-4 rounded-2xl border border-pfb-border space-y-3">
+            <label class="block text-xs font-extrabold text-pfb-navy uppercase">3. Elementos que Incluirá el Logo</label>
+            <div class="flex flex-wrap gap-4 text-sm">
+              <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" name="fElemento" value="Ícono" class="w-4 h-4 accent-pfb-orange" /> Ícono</label>
+              <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" name="fElemento" value="Curvas" class="w-4 h-4 accent-pfb-orange" /> Curvas</label>
+              <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" name="fElemento" value="Líneas" class="w-4 h-4 accent-pfb-orange" /> Líneas</label>
+              <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" name="fElemento" value="Figuras" class="w-4 h-4 accent-pfb-orange" /> Figuras</label>
+              <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" name="fElemento" value="Letras" class="w-4 h-4 accent-pfb-orange" /> Letras</label>
+              <label class="inline-flex items-center gap-1.5 font-semibold"><input type="checkbox" name="fElemento" value="Otro" class="w-4 h-4 accent-pfb-orange" /> Otro</label>
+            </div>
+            <input id="fElementoOtro" type="text" placeholder="Otro elemento (opcional)..." class="w-full px-3 py-2 rounded-xl bg-white border border-pfb-border text-xs" />
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">¿Qué representa el elemento principal?</label>
+              <input id="fRepresenta" type="text" placeholder="Ej: Las olas del mar y el reciclaje..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-pfb-border text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">4. Primera Idea del Logo (Imagen)</label>
+              <input id="fPrimeraIdeaFile" type="file" accept="image/*" onchange="previewSingleImage(this, 'previewPrimeraIdea')" class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-slate-700 file:text-white cursor-pointer" />
+              <div id="previewPrimeraIdea" class="mt-2"></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-pfb-border">
+              <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">5. Bosquejo Final del Logo (Imagen)</label>
+              <input id="fBosquejoFinalFile" type="file" accept="image/*" onchange="previewSingleImage(this, 'previewBosquejoFinal')" class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-pfb-green file:text-white cursor-pointer" />
+              <div id="previewBosquejoFinal" class="mt-2"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-pfb-border">
+            <button type="button" onclick="goToFormStep(1)" class="px-4 py-2.5 rounded-xl border border-pfb-border text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-100 cursor-pointer">
+              ← Volver al Paso 1
+            </button>
+            <button id="submitProposalBtn" type="submit" class="px-6 py-3 rounded-xl bg-pfb-orange hover:bg-pfb-orangeHover text-white font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer flex items-center gap-2">
+              <span>Guardar y Publicar Propuesta</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: AUTENTICACIÓN MULTIUSUARIO (INICIAR SESIÓN / REGISTRARSE)    -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-pfb-border">
+      <div class="bg-pfb-navy text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pfb-lime">Acceso para Equipos y Gestores</span>
+          <h2 id="authTitle" class="text-xl font-extrabold">Iniciar Sesión</h2>
+        </div>
+        <button onclick="closeAuthModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+        <div id="authAlert" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">Correo Institucional o Personal</label>
+          <input id="authEmail" type="email" required placeholder="gestor@unadvirtual.edu.co" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-pfb-navy uppercase mb-1">Contraseña</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-pfb-border text-sm focus:outline-none focus:border-pfb-orange" />
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-pfb-orange hover:bg-pfb-orangeHover text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+          Entrar a mi Cuenta
+        </button>
+
+        <div class="text-center pt-2 border-t border-pfb-border">
+          <p id="authSwitchText" class="text-xs text-slate-600">
+            ¿Aún no tienes cuenta de equipo?
+            <button type="button" onclick="toggleAuthMode()" class="font-extrabold text-pfb-navy hover:text-pfb-orange underline cursor-pointer">Regístrate aquí</button>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX PARA AMPLIAR FOTOS -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 z-[60] hidden bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightboxImg" src="" alt="Vista ampliada" class="max-h-[90vh] max-w-[92vw] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA JAVASCRIPT + CONEXIÓN SUPABASE                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. CONFIGURACIÓN DE SUPABASE (CREDENCIALES DEL PROYECTO)
+    const SUPABASE_URL = 'https://vnwtzktnxraxpmorgkhy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_mYdNNj8JXB5Z3meDaC8mfQ_c_V8tHmL';
+    const STORAGE_BUCKET = 'propuestas-media';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 2. DATOS DE EJEMPLO (SE MUESTRAN SI LA TABLA ESTÁ VACÍA O SIN CONEXIÓN)
+    const DEMO_PROPOSALS = [
+      {
+        id: 'demo-eco-arte-marino',
+        owner_id: 'demo-owner-1',
+        owner_email: 'ecoartemarino@unad.edu.co',
+        equipo: 'Eco-Arte Marino',
+        fecha: '2 / Diciembre / 2026',
+        problematica: 'La acumulación crítica de residuos plásticos de un solo uso (botellas, tapas y pitillos) en las playas y cuerpos de agua de la zona costera de Moñitos que terminan en el mar afectando la fauna marina y los ecosistemas costeros.',
+        solucion: 'Recolectar, clasificar y transformar estos desechos plásticos en accesorios útiles (cartucheras y organizadores) mediante termofusión y tejido artesanal.',
+        materiales: ['Plástico', 'Tela'],
+        material_otro: 'Botellas PET, tapas plásticas, pitillos y cremallera en tela',
+        producto_derivado: 'Cartucheras escolares fabricadas con botellas PET y refuerzos de pitillos y tapas',
+        territorio: 'Niños y niñas en edad escolar de la comunidad rural costera de Pueblito (Moñitos - Córdoba)',
+        bosquejo_producto_url: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=900&q=80',
+        fotos_producto: [
+          'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80',
+          'https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=800&q=80'
+        ],
+        video_url: 'https://www.youtube.com/watch?v=OasbYWF4_S8',
+        empresa_nombre: 'MARÚ • Eco-Arte Marino',
+        empresa_que_ofrece: 'Cartucheras escolares sostenibles y accesorios ecológicos elaborados con plástico reciclado de las playas de Moñitos.',
+        valores: ['Sostenibilidad Ambiental', 'Solidaridad Comunitaria', 'Innovación Artesanal'],
+        colores: [
+          { hex: '#0B3568', desc: 'Azul Marino: Protección de los océanos y confianza' },
+          { hex: '#1C8E4B', desc: 'Verde Ecológico: Conservación ambiental' },
+          { hex: '#F37021', desc: 'Naranja Caribe: Creatividad y alegría infantil' }
+        ],
+        elementos_logo: ['Ícono', 'Curvas', 'Letras'],
+        elemento_otro: 'Olas estilizadas y silueta marina',
+        representa_elemento: 'La unión entre el mar de Moñitos y la transformación positiva de los residuos plásticos.',
+        primera_idea_url: '',
+        bosquejo_final_url: ''
+      },
+      {
+        id: 'demo-huertos-bienestar',
+        owner_id: 'demo-owner-2',
+        owner_email: 'agrogestores@unad.edu.co',
+        equipo: 'Sembradores de Bienestar ZCAR',
+        fecha: '5 / Diciembre / 2026',
+        problematica: 'Desaprovechamiento de envases plásticos y cartón en hogares rurales y baja disponibilidad de plántulas aromáticas y medicinales en patios escolares.',
+        solucion: 'Diseñar maceteros modulares autorregables con botellas recicladas y sustrato orgánico compostado para escuelas y familias.',
+        materiales: ['Plástico', 'Cartón'],
+        material_otro: 'Botellas de 3L y fibra de coco',
+        producto_derivado: 'Sistema modular de maceteros colgantes autorregables para huertos verticales',
+        territorio: 'Instituciones educativas rurales de Sahagún y Lorica (Córdoba)',
+        bosquejo_producto_url: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80',
+        fotos_producto: [
+          'https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=800&q=80'
+        ],
+        video_url: '',
+        empresa_nombre: 'EcoBrote UNAD',
+        empresa_que_ofrece: 'Kits de huertos verticales sostenibles con riego por capilaridad.',
+        valores: ['Soberanía Alimentaria', 'Economía Circular', 'Trabajo Colaborativo'],
+        colores: [
+          { hex: '#1C8E4B', desc: 'Verde Hoja: Vida y crecimiento' },
+          { hex: '#6CC24A', desc: 'Verde Claro: Frescura natural' }
+        ],
+        elementos_logo: ['Ícono', 'Figuras', 'Letras'],
+        elemento_otro: '',
+        representa_elemento: 'Una plántula brotando desde un contenedor reutilizado.',
+        primera_idea_url: '',
+        bosquejo_final_url: ''
+      },
+      {
+        id: 'demo-textil-solidario',
+        owner_id: 'demo-owner-3',
+        owner_email: 'manoscreativas@unad.edu.co',
+        equipo: 'Manos Creativas del Sinú',
+        fecha: '8 / Diciembre / 2026',
+        problematica: 'Acumulación de retazos textiles y lonas publicitarias en desuso que generan contaminación visual y residuos sólidos en talleres locales.',
+        solucion: 'Confeccionar bolsos multifuncionales y porta-tablets resistentes al agua reutilizando lonas vinílicas y retazos de algodón.',
+        materiales: ['Tela', 'Otro'],
+        material_otro: 'Lona publicitaria reciclada',
+        producto_derivado: 'Mochilas ecológicas y fundas protectoras para equipos portátiles',
+        territorio: 'Estudiantes universitarios y emprendedores locales de Montería y Cereté',
+        bosquejo_producto_url: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80',
+        fotos_producto: [],
+        video_url: '',
+        empresa_nombre: 'ReTextil Caribe',
+        empresa_que_ofrece: 'Accesorios urbanos duraderos hechos con suprarreciclaje textil.',
+        valores: ['Resiliencia', 'Diseño Responsable', 'Inclusión Social'],
+        colores: [
+          { hex: '#009FE3', desc: 'Azul Río: Identidad del Sinú' },
+          { hex: '#F37021', desc: 'Naranja: Innovación' }
+        ],
+        elementos_logo: ['Curvas', 'Líneas', 'Letras'],
+        elemento_otro: '',
+        representa_elemento: 'Entrelazado de hilos formando un tejido comunitario.',
+        primera_idea_url: '',
+        bosquejo_final_url: ''
+      }
+    ];
+
+    // 3. ESTADO GLOBAL DE LA APLICACIÓN
+    let currentUser = null;
+    let allProposals = [];
+    let filteredProposals = [];
+    let isUsingDemoFallback = false;
+    let currentSlideIndex = 0;
+    let onlyMyProposals = false;
+    let activeDetailProposal = null;
+    let authMode = 'login'; // 'login' | 'register'
+
+    // Estado temporal para las fotos del formulario (hasta 4)
+    // Cada elemento: { type: 'url' | 'file', url: string, file?: File }
+    let formProductPhotos = [];
+
+    // 4. INICIALIZACIÓN
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initAuthSession();
+      await loadProposalsFromSupabase();
+
+      // Escuchar cambios de sesión en tiempo real
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAuthUI();
+        renderCarousel();
+      });
+    });
+
+    async function initAuthSession() {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        currentUser = session?.user || null;
+        updateAuthUI();
+      } catch (err) {
+        console.warn('Error verificando sesión Supabase:', err);
+      }
+    }
+
+    function updateAuthUI() {
+      const roleBadge = document.getElementById('roleBadge');
+      const guestControls = document.getElementById('guestControls');
+      const userControls = document.getElementById('userControls');
+      const visitorHintBar = document.getElementById('visitorHintBar');
+      const myProposalsBtn = document.getElementById('myProposalsFilterBtn');
+
+      if (currentUser) {
+        guestControls.classList.add('hidden');
+        userControls.classList.remove('hidden');
+        userControls.classList.add('flex');
+        visitorHintBar.classList.add('hidden');
+        myProposalsBtn.classList.remove('hidden');
+        myProposalsBtn.classList.add('inline-flex');
+
+        const email = currentUser.email || 'gestor@unad.edu.co';
+        document.getElementById('userDisplayEmail').textContent = email;
+        document.getElementById('userAvatarInitials').textContent = email.substring(0, 2).toUpperCase();
+
+        roleBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-pfb-green"></span><span class="text-pfb-navy font-bold">Sesión Activa</span>`;
+      } else {
+        guestControls.classList.remove('hidden');
+        userControls.classList.add('hidden');
+        userControls.classList.remove('flex');
+        visitorHintBar.classList.remove('hidden');
+        myProposalsBtn.classList.add('hidden');
+        myProposalsBtn.classList.remove('inline-flex');
+        onlyMyProposals = false;
+        myProposalsBtn.classList.remove('bg-pfb-navy', 'text-white');
+
+        roleBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-pfb-sky"></span><span>Modo Visitante</span>`;
+      }
+    }
+
+    // 5. CARGA DE DATOS DESDE SUPABASE
+    async function loadProposalsFromSupabase() {
+      const loadingEl = document.getElementById('loadingState');
+      const statusDot = document.getElementById('dbStatusDot');
+      const statusText = document.getElementById('dbStatusText');
+
+      loadingEl.classList.remove('hidden');
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('propuestas')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          allProposals = data;
+          isUsingDemoFallback = false;
+          statusDot.className = 'w-2 h-2 rounded-full bg-pfb-lime';
+          statusText.textContent = `Conectado a Supabase • ${data.length} propuesta(s) registrada(s) en la nube`;
+        } else {
+          // Tabla vacía: mostrar ejemplos hasta que suban la primera
+          allProposals = [...DEMO_PROPOSALS];
+          isUsingDemoFallback = true;
+          statusDot.className = 'w-2 h-2 rounded-full bg-pfb-sky';
+          statusText.textContent = 'Conectado a Supabase • Mostrando propuestas guía (Inicia sesión para subir la primera ficha real)';
+        }
+      } catch (err) {
+        console.warn('Usando respaldo local mientras se crea la tabla propuestas en Supabase:', err.message);
+        allProposals = [...DEMO_PROPOSALS];
+        isUsingDemoFallback = true;
+        statusDot.className = 'w-2 h-2 rounded-full bg-pfb-orange';
+        statusText.textContent = 'Supabase listo (Ejecuta el SQL de la tabla propuestas para activar el guardado en nube)';
+      } finally {
+        loadingEl.classList.add('hidden');
+        applyFilters();
+      }
+    }
+
+    // 6. FILTROS Y CARRUSEL
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const material = document.getElementById('materialFilter').value;
+
+      filteredProposals = allProposals.filter(p => {
+        const matchesOwner = !onlyMyProposals || (currentUser && p.owner_id === currentUser.id);
+        const matchesMaterial = material === 'ALL' || (Array.isArray(p.materiales) && p.materiales.includes(material));
+        const searchableText = `${p.equipo} ${p.producto_derivado} ${p.territorio} ${p.problematica} ${p.empresa_nombre}`.toLowerCase();
+        const matchesQuery = !query || searchableText.includes(query);
+
+        return matchesOwner && matchesMaterial && matchesQuery;
+      });
+
+      document.getElementById('resultsCounter').textContent = `${filteredProposals.length} propuesta${filteredProposals.length === 1 ? '' : 's'}`;
+      currentSlideIndex = 0;
+      renderCarousel();
+    }
+
+    function toggleMyProposalsFilter() {
+      onlyMyProposals = !onlyMyProposals;
+      const btn = document.getElementById('myProposalsFilterBtn');
+      if (onlyMyProposals) {
+        btn.classList.add('bg-pfb-navy', 'text-white');
+      } else {
+        btn.classList.remove('bg-pfb-navy', 'text-white');
+      }
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('materialFilter').value = 'ALL';
+      onlyMyProposals = false;
+      const btn = document.getElementById('myProposalsFilterBtn');
+      btn.classList.remove('bg-pfb-navy', 'text-white');
+      applyFilters();
+    }
+
+    function getVisibleCardsCount() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 768) return 2;
+      return 1;
+    }
+
+    window.addEventListener('resize', () => renderCarousel());
+
+    function moveCarousel(direction) {
+      if (filteredProposals.length === 0) return;
+      const visibleCount = getVisibleCardsCount();
+      const maxStart = Math.max(0, filteredProposals.length - visibleCount);
+
+      currentSlideIndex += direction;
+      if (currentSlideIndex > maxStart) currentSlideIndex = 0;
+      if (currentSlideIndex < 0) currentSlideIndex = maxStart;
+
+      renderCarousel();
+    }
+
+    function renderCarousel() {
+      const track = document.getElementById('carouselTrack');
+      const dotsContainer = document.getElementById('carouselDots');
+      const emptyState = document.getElementById('emptyState');
+      const wrapper = document.getElementById('carouselWrapper');
+
+      if (filteredProposals.length === 0) {
+        wrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      const visibleCount = getVisibleCardsCount();
+      const maxStart = Math.max(0, filteredProposals.length - visibleCount);
+      if (currentSlideIndex > maxStart) currentSlideIndex = maxStart;
+
+      const slice = filteredProposals.slice(currentSlideIndex, currentSlideIndex + visibleCount);
+
+      track.innerHTML = slice.map((item, idx) => {
+        const isCenterFeatured = (visibleCount === 3 && idx === 1) || (visibleCount < 3 && idx === 0);
+        const isOwner = currentUser && item.owner_id === currentUser.id;
+        const coverImg = (item.fotos_producto && item.fotos_producto[0]) || item.bosquejo_producto_url || 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80';
+        const photosCount = Array.isArray(item.fotos_producto) ? item.fotos_producto.length : 0;
+        const hasVideo = Boolean(item.video_url && item.video_url.trim());
+
+        const materialBadges = (item.materiales || []).map(mat => {
+          const colorMap = {
+            'Plástico': 'bg-sky-100 text-pfb-navy',
+            'Cartón': 'bg-amber-100 text-amber-900',
+            'Tela': 'bg-emerald-100 text-pfb-green',
+            'Otro': 'bg-slate-100 text-slate-700'
+          };
+          return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${colorMap[mat] || 'bg-slate-100 text-slate-700'}">${escapeHtml(mat)}</span>`;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 ${isCenterFeatured ? 'pfb-card-active' : 'border border-pfb-border pfb-shadow'}">
+            <div>
+              <!-- Imagen de portada -->
+              <div class="relative h-52 bg-slate-100 overflow-hidden group cursor-pointer" onclick="openDetailModal('${item.id}')">
+                <img src="${escapeHtml(coverImg)}" alt="${escapeHtml(item.producto_derivado)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-pfb-navy/75 via-transparent to-transparent"></div>
+
+                <!-- Etiqueta Equipo -->
+                <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-pfb-navy/95 text-white text-xs font-extrabold shadow-xs">
+                  ${escapeHtml(item.equipo)}
+                </span>
+
+                <!-- Etiqueta Propietario -->
+                ${isOwner ? `
+                  <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-pfb-green text-white text-[11px] font-extrabold shadow-xs">
+                    Tu Equipo
+                  </span>
+                ` : ''}
+
+                <!-- Indicadores de Fotos y Video -->
+                <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-[11px] font-bold">
+                  <span class="truncate max-w-[65%]">📍 ${escapeHtml(item.territorio)}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs">📷 ${photosCount}/4</span>
+                    ${hasVideo ? `<span class="px-2 py-0.5 rounded-md bg-pfb-orange">▶ Video</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cuerpo de tarjeta -->
+              <div class="p-5">
+                <div class="flex flex-wrap gap-1.5 mb-2.5">
+                  ${materialBadges}
+                </div>
+                <h3 onclick="openDetailModal('${item.id}')" class="text-lg font-extrabold text-pfb-navy leading-snug line-clamp-2 hover:text-pfb-orange cursor-pointer transition">
+                  ${escapeHtml(item.producto_derivado)}
+                </h3>
+                <p class="mt-2 text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                  ${escapeHtml(item.solucion)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="px-5 pb-5 pt-2 flex items-center gap-2">
+              <button onclick="openDetailModal('${item.id}')" class="flex-1 py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition cursor-pointer ${isCenterFeatured ? 'bg-pfb-orange hover:bg-pfb-orangeHover text-white shadow-sm' : 'bg-pfb-surface hover:bg-pfb-navy text-pfb-navy hover:text-white border border-pfb-border'}">
+                Ver Ficha Completa
+              </button>
+
+              ${isOwner ? `
+                <button onclick="openFormModal('${item.id}')" title="Editar mi propuesta" class="p-2.5 rounded-xl bg-amber-50 hover:bg-pfb-orange text-pfb-orange hover:text-white border border-amber-200 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                </button>
+                <button onclick="deleteProposal('${item.id}')" title="Eliminar mi propuesta" class="p-2.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Renderizar puntos indicadores
+      const totalSteps = maxStart + 1;
+      dotsContainer.innerHTML = Array.from({ length: totalSteps }, (_, i) => `
+        <button onclick="goToSlide(${i})" aria-label="Ir a página ${i + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${i === currentSlideIndex ? 'w-7 bg-pfb-orange' : 'w-2.5 bg-slate-300 hover:bg-pfb-navy'}"></button>
+      `).join('');
+    }
+
+    function goToSlide(index) {
+      currentSlideIndex = index;
+      renderCarousel();
+    }
+
+    // 7. VISOR DETALLADO DE PROPUESTA (FICHAS + 4 FOTOS + VIDEO)
+    function openDetailModal(id) {
+      const item = allProposals.find(p => String(p.id) === String(id));
+      if (!item) return;
+
+      activeDetailProposal = item;
+      const isOwner = currentUser && item.owner_id === currentUser.id;
+
+      document.getElementById('detailBadgeEquipo').textContent = item.equipo;
+      document.getElementById('detailBadgeFecha').textContent = item.fecha || 'Fase II - 2026';
+      document.getElementById('detailTitle').textContent = item.producto_derivado;
+      document.getElementById('detailTerritorio').querySelector('span').textContent = item.territorio;
+
+      const ownerTag = document.getElementById('detailOwnerTag');
+      const editBtn = document.getElementById('detailEditBtn');
+      if (isOwner) {
+        ownerTag.classList.remove('hidden');
+        editBtn.classList.remove('hidden');
+        editBtn.classList.add('inline-flex');
+      } else {
+        ownerTag.classList.add('hidden');
+        editBtn.classList.add('hidden');
+        editBtn.classList.remove('inline-flex');
+      }
+
+      // Pestaña 1: Ficha Ideación
+      document.getElementById('dProblematica').textContent = item.problematica;
+      document.getElementById('dSolucion').textContent = item.solucion;
+      document.getElementById('dProductoDerivado').textContent = item.producto_derivado;
+      document.getElementById('dComunidad').textContent = item.territorio;
+
+      const matList = [...(item.materiales || [])];
+      if (item.material_otro) matList.push(item.material_otro);
+      document.getElementById('dMateriales').innerHTML = matList.map(m =>
+        `<span class="px-3 py-1 rounded-full bg-pfb-surface border border-pfb-border text-xs font-bold text-pfb-navy">${escapeHtml(m)}</span>`
+      ).join('');
+
+      document.getElementById('dBosquejoContainer').innerHTML = item.bosquejo_producto_url
+        ? `<img src="${escapeHtml(item.bosquejo_producto_url)}" onclick="openLightbox(this.src)" class="max-h-80 w-auto object-contain cursor-zoom-in p-2" alt="Bosquejo del producto" />`
+        : `<p class="text-xs text-slate-400 py-8">Este equipo aún no ha subido imagen de bosquejo.</p>`;
+
+      // Pestaña 2: Identidad y Logo
+      document.getElementById('dEmpresaNombre').textContent = item.empresa_nombre || item.equipo;
+      document.getElementById('dEmpresaOfrece').textContent = item.empresa_que_ofrece || '';
+
+      document.getElementById('dValores').innerHTML = (item.valores || []).filter(Boolean).map((v, idx) => `
+        <div class="bg-white p-3 rounded-xl border border-pfb-border flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-pfb-green text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="text-xs font-bold text-pfb-navy">${escapeHtml(v)}</span>
+        </div>
+      `).join('');
+
+      const colores = Array.isArray(item.colores) ? item.colores : [];
+      document.getElementById('dColores').innerHTML = colores.length
+        ? colores.map(c => `
+            <div class="flex items-center gap-3 p-2 rounded-xl bg-pfb-surface">
+              <span class="w-7 h-7 rounded-lg border border-black/10 shrink-0" style="background-color:${escapeHtml(c.hex || '#0B3568')}"></span>
+              <span class="text-xs font-semibold text-slate-700">${escapeHtml(c.desc || c.hex)}</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400">Sin paleta registrada.</p>`;
+
+      const elemList = [...(item.elementos_logo || [])];
+      if (item.elemento_otro) elemList.push(item.elemento_otro);
+      document.getElementById('dElementosLogo').innerHTML = elemList.map(el =>
+        `<span class="px-2.5 py-1 rounded-lg bg-sky-50 text-pfb-navy border border-sky-200 text-xs font-bold">${escapeHtml(el)}</span>`
+      ).join('');
+      document.getElementById('dRepresenta').textContent = item.representa_elemento || 'No especificado.';
+
+      document.getElementById('dPrimeraIdeaContainer').innerHTML = item.primera_idea_url
+        ? `<img src="${escapeHtml(item.primera_idea_url)}" onclick="openLightbox(this.src)" class="max-h-64 w-auto object-contain cursor-zoom-in p-2" alt="Primera idea logo" />`
+        : `<p class="text-xs text-slate-400 py-8">Sin imagen cargada.</p>`;
+
+      document.getElementById('dBosquejoFinalContainer').innerHTML = item.bosquejo_final_url
+        ? `<img src="${escapeHtml(item.bosquejo_final_url)}" onclick="openLightbox(this.src)" class="max-h-64 w-auto object-contain cursor-zoom-in p-2" alt="Bosquejo final logo" />`
+        : `<p class="text-xs text-slate-400 py-8">Sin imagen cargada.</p>`;
+
+      // Pestaña 3: Fotos del producto (hasta 4) y Video de elaboración
+      const fotos = Array.isArray(item.fotos_producto) ? item.fotos_producto.slice(0, 4) : [];
+      const hasVideo = Boolean(item.video_url && item.video_url.trim());
+      document.getElementById('mediaCountBadge').textContent = fotos.length + (hasVideo ? 1 : 0);
+      document.getElementById('dFotosCounter').textContent = `${fotos.length} / 4 fotos`;
+
+      const galleryEl = document.getElementById('dFotosGallery');
+      if (fotos.length > 0) {
+        galleryEl.innerHTML = fotos.map((url, idx) => `
+          <div class="relative rounded-2xl overflow-hidden border border-pfb-border bg-slate-50 group">
+            <img src="${escapeHtml(url)}" onclick="openLightbox(this.src)" alt="Foto producto ${idx + 1}" class="w-full h-56 object-cover cursor-zoom-in group-hover:scale-105 transition duration-300" />
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-pfb-navy/90 text-white text-[11px] font-bold">Foto ${idx + 1}</span>
+          </div>
+        `).join('');
+      } else {
+        galleryEl.innerHTML = `<div class="col-span-full py-10 text-center bg-pfb-surface rounded-2xl border border-dashed border-pfb-border text-xs text-slate-500">Este equipo aún no ha subido fotografías del producto terminado.</div>`;
+      }
+
+      // Renderizar video embebido (YouTube, Vimeo, Google Drive o enlace directo)
+      const videoContainer = document.getElementById('dVideoContainer');
+      const extLink = document.getElementById('dVideoExternalLink');
+      if (hasVideo) {
+        extLink.href = item.video_url;
+        extLink.classList.remove('hidden');
+        videoContainer.innerHTML = buildVideoEmbedHTML(item.video_url);
+      } else {
+        extLink.classList.add('hidden');
+        videoContainer.innerHTML = `<div class="py-10 text-center bg-white text-xs text-slate-500">No se ha registrado enlace de video de elaboración para esta propuesta.</div>`;
+      }
+
+      switchDetailTab(1);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function buildVideoEmbedHTML(url) {
+      const cleanUrl = url.trim();
+      // YouTube
+      const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `<div class="aspect-video w-full"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" title="Video de elaboración" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+      }
+      // Vimeo
+      const vimeoMatch = cleanUrl.match(/vimeo\.com\/(\d+)/);
+      if (vimeoMatch) {
+        return `<div class="aspect-video w-full"><iframe class="w-full h-full" src="https://player.vimeo.com/video/${vimeoMatch[1]}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+      }
+      // Google Drive
+      const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (driveMatch) {
+        return `<div class="aspect-video w-full"><iframe class="w-full h-full" src="https://drive.google.com/file/d/${driveMatch[1]}/preview" allow="autoplay"></iframe></div>`;
+      }
+      // Enlace genérico
+      return `
+        <div class="p-6 text-center bg-pfb-navy text-white">
+          <p class="text-sm font-bold mb-3">Video externo disponible en el siguiente enlace:</p>
+          <a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pfb-orange hover:bg-pfb-orangeHover text-white font-extrabold text-xs">
+            <span>Ver Video de Elaboración</span>
+            <span>↗</span>
+          </a>
+        </div>
+      `;
+    }
+
+    function switchDetailTab(tabNumber) {
+      [1, 2, 3].forEach(n => {
+        const tab = document.getElementById(`detailTab${n}`);
+        const btn = document.getElementById(`tabBtn${n}`);
+        if (n === tabNumber) {
+          tab.classList.remove('hidden');
+          btn.classList.add('border-pfb-orange', 'text-pfb-navy', 'bg-white', 'font-extrabold');
+          btn.classList.remove('border-transparent', 'text-slate-600', 'font-bold');
+        } else {
+          tab.classList.add('hidden');
+          btn.classList.remove('border-pfb-orange', 'text-pfb-navy', 'bg-white', 'font-extrabold');
+          btn.classList.add('border-transparent', 'text-slate-600', 'font-bold');
+        }
+      });
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('dVideoContainer').innerHTML = ''; // Detener reproducción de video al cerrar
+    }
+
+    function editCurrentProposal() {
+      if (!activeDetailProposal) return;
+      const id = activeDetailProposal.id;
+      closeDetailModal();
+      openFormModal(id);
+    }
+
+    // 8. FORMULARIO DE CREACIÓN / EDICIÓN (CON SUBIDA A SUPABASE STORAGE)
+    function openFormModal(editId = null) {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+
+      document.getElementById('proposalForm').reset();
+      document.getElementById('editProposalId').value = '';
+      document.getElementById('previewBosquejo').innerHTML = '';
+      document.getElementById('previewPrimeraIdea').innerHTML = '';
+      document.getElementById('previewBosquejoFinal').innerHTML = '';
+      formProductPhotos = [];
+
+      if (editId) {
+        const item = allProposals.find(p => String(p.id) === String(editId));
+        if (!item || item.owner_id !== currentUser.id) {
+          alert('Solo el usuario que creó esta propuesta puede editarla.');
+          return;
+        }
+
+        document.getElementById('formModalTitle').textContent = `Editar Propuesta: ${item.equipo}`;
+        document.getElementById('editProposalId').value = item.id;
+        document.getElementById('fEquipo').value = item.equipo || '';
+        document.getElementById('fFecha').value = item.fecha || '';
+        document.getElementById('fProblematica').value = item.problematica || '';
+        document.getElementById('fSolucion').value = item.solucion || '';
+        document.getElementById('fMaterialOtro').value = item.material_otro || '';
+        document.getElementById('fProductoDerivado').value = item.producto_derivado || '';
+        document.getElementById('fTerritorio').value = item.territorio || '';
+        document.getElementById('fVideoUrl').value = item.video_url || '';
+
+        document.querySelectorAll('input[name="fMaterial"]').forEach(cb => {
+          cb.checked = Array.isArray(item.materiales) && item.materiales.includes(cb.value);
+        });
+
+        // Cargar fotos existentes (hasta 4)
+        if (Array.isArray(item.fotos_producto)) {
+          formProductPhotos = item.fotos_producto.slice(0, 4).map(url => ({ type: 'url', url }));
+        }
+
+        if (item.bosquejo_producto_url) {
+          document.getElementById('previewBosquejo').innerHTML = `<img src="${escapeHtml(item.bosquejo_producto_url)}" class="h-28 rounded-xl border object-cover" />`;
+        }
+
+        // Paso 2
+        document.getElementById('fEmpresaNombre').value = item.empresa_nombre || '';
+        document.getElementById('fEmpresaOfrece').value = item.empresa_que_ofrece || '';
+        const vals = item.valores || [];
+        document.getElementById('fValor1').value = vals[0] || '';
+        document.getElementById('fValor2').value = vals[1] || '';
+        document.getElementById('fValor3').value = vals[2] || '';
+
+        const cols = Array.isArray(item.colores) ? item.colores : [];
+        if (cols[0]) { document.getElementById('fColorHex1').value = cols[0].hex || '#0B3568'; document.getElementById('fColorDesc1').value = cols[0].desc || ''; }
+        if (cols[1]) { document.getElementById('fColorHex2').value = cols[1].hex || '#1C8E4B'; document.getElementById('fColorDesc2').value = cols[1].desc || ''; }
+        if (cols[2]) { document.getElementById('fColorHex3').value = cols[2].hex || '#F37021'; document.getElementById('fColorDesc3').value = cols[2].desc || ''; }
+
+        document.querySelectorAll('input[name="fElemento"]').forEach(cb => {
+          cb.checked = Array.isArray(item.elementos_logo) && item.elementos_logo.includes(cb.value);
+        });
+        document.getElementById('fElementoOtro').value = item.elemento_otro || '';
+        document.getElementById('fRepresenta').value = item.representa_elemento || '';
+
+        if (item.primera_idea_url) {
+          document.getElementById('previewPrimeraIdea').innerHTML = `<img src="${escapeHtml(item.primera_idea_url)}" class="h-24 rounded-xl border object-cover" />`;
+        }
+        if (item.bosquejo_final_url) {
+          document.getElementById('previewBosquejoFinal').innerHTML = `<img src="${escapeHtml(item.bosquejo_final_url)}" class="h-24 rounded-xl border object-cover" />`;
+        }
+      } else {
+        document.getElementById('formModalTitle').textContent = 'Registrar Nueva Propuesta';
+        const today = new Date();
+        document.getElementById('fFecha').value = today.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      renderFormProductPhotos();
+      goToFormStep(1);
+      document.getElementById('formModal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('formModal').classList.add('hidden');
+    }
+
+    function goToFormStep(step) {
+      const s1 = document.getElementById('formStep1');
+      const s2 = document.getElementById('formStep2');
+      const p1 = document.getElementById('stepPill1');
+      const p2 = document.getElementById('stepPill2');
+
+      if (step === 1) {
+        s1.classList.remove('hidden');
+        s2.classList.add('hidden');
+        p1.className = 'flex-1 py-2 px-3 rounded-xl bg-pfb-navy text-white text-xs font-extrabold text-center transition cursor-pointer';
+        p2.className = 'flex-1 py-2 px-3 rounded-xl bg-white text-slate-600 border border-pfb-border text-xs font-bold text-center transition cursor-pointer';
+      } else {
+        s1.classList.add('hidden');
+        s2.classList.remove('hidden');
+        p2.className = 'flex-1 py-2 px-3 rounded-xl bg-pfb-navy text-white text-xs font-extrabold text-center transition cursor-pointer';
+        p1.className = 'flex-1 py-2 px-3 rounded-xl bg-white text-slate-600 border border-pfb-border text-xs font-bold text-center transition cursor-pointer';
+      }
+    }
+
+    function previewSingleImage(input, targetId) {
+      const container = document.getElementById(targetId);
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          container.innerHTML = `<img src="${e.target.result}" class="h-28 rounded-xl border border-pfb-border object-cover" />`;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // Gestión de hasta 4 fotos del producto terminado
+    function handleProductPhotosSelect(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+
+      const remaining = 4 - formProductPhotos.length;
+      if (remaining <= 0) {
+        alert('Ya alcanzaste el límite máximo de 4 fotografías del producto.');
+        input.value = '';
+        return;
+      }
+
+      const filesToAdd = files.slice(0, remaining);
+      if (files.length > remaining) {
+        alert(`Solo se agregaron ${remaining} foto(s) para no superar el máximo de 4 imágenes.`);
+      }
+
+      filesToAdd.forEach(file => {
+        const localPreviewUrl = URL.createObjectURL(file);
+        formProductPhotos.push({ type: 'file', url: localPreviewUrl, file });
+      });
+
+      input.value = '';
+      renderFormProductPhotos();
+    }
+
+    function removeFormProductPhoto(index) {
+      formProductPhotos.splice(index, 1);
+      renderFormProductPhotos();
+    }
+
+    function renderFormProductPhotos() {
+      const grid = document.getElementById('formFotosPreviewGrid');
+      const countLabel = document.getElementById('formFotosCount');
+      countLabel.textContent = `${formProductPhotos.length} de 4 fotos cargadas`;
+
+      if (formProductPhotos.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = formProductPhotos.map((photo, idx) => `
+        <div class="relative rounded-xl overflow-hidden border border-pfb-border bg-white h-28 group">
+          <img src="${photo.url}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+          <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-pfb-navy/85 text-white text-[10px] font-bold">Foto ${idx + 1}</span>
+          <button type="button" onclick="removeFormProductPhoto(${idx})" title="Quitar foto" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shadow hover:bg-red-700 cursor-pointer">×</button>
+        </div>
+      `).join('');
+    }
+
+    // Subir un archivo individual a Supabase Storage
+    async function uploadFileToSupabaseStorage(file, folder) {
+      const ext = file.name.split('.').pop() || 'jpg';
+      const filePath = `${currentUser.id}/${folder}/${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      if (!currentUser) {
+        alert('Debes iniciar sesión para guardar tu propuesta.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitProposalBtn');
+      const originalBtnHTML = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Subiendo archivos y guardando...</span>`;
+
+      try {
+        const editId = document.getElementById('editProposalId').value;
+        const existingItem = editId ? allProposals.find(p => String(p.id) === String(editId)) : null;
+
+        // 1. Subir imágenes individuales si se seleccionaron nuevas
+        const bosquejoFile = document.getElementById('fBosquejoFile').files[0];
+        const primeraIdeaFile = document.getElementById('fPrimeraIdeaFile').files[0];
+        const bosquejoFinalFile = document.getElementById('fBosquejoFinalFile').files[0];
+
+        const bosquejoUrl = bosquejoFile
+          ? await uploadFileToSupabaseStorage(bosquejoFile, 'bosquejos')
+          : (existingItem?.bosquejo_producto_url || '');
+
+        const primeraIdeaUrl = primeraIdeaFile
+          ? await uploadFileToSupabaseStorage(primeraIdeaFile, 'logos')
+          : (existingItem?.primera_idea_url || '');
+
+        const bosquejoFinalUrl = bosquejoFinalFile
+          ? await uploadFileToSupabaseStorage(bosquejoFinalFile, 'logos')
+          : (existingItem?.bosquejo_final_url || '');
+
+        // 2. Subir las hasta 4 fotos del producto terminado
+        const finalProductPhotoUrls = [];
+        for (const photoObj of formProductPhotos.slice(0, 4)) {
+          if (photoObj.type === 'file' && photoObj.file) {
+            const publicUrl = await uploadFileToSupabaseStorage(photoObj.file, 'productos');
+            finalProductPhotoUrls.push(publicUrl);
+          } else if (photoObj.type === 'url' && photoObj.url) {
+            finalProductPhotoUrls.push(photoObj.url);
+          }
+        }
+
+        // 3. Recopilar campos del formulario
+        const materiales = Array.from(document.querySelectorAll('input[name="fMaterial"]:checked')).map(cb => cb.value);
+        const elementosLogo = Array.from(document.querySelectorAll('input[name="fElemento"]:checked')).map(cb => cb.value);
+
+        const colores = [
+          { hex: document.getElementById('fColorHex1').value, desc: document.getElementById('fColorDesc1').value.trim() },
+          { hex: document.getElementById('fColorHex2').value, desc: document.getElementById('fColorDesc2').value.trim() },
+          { hex: document.getElementById('fColorHex3').value, desc: document.getElementById('fColorDesc3').value.trim() }
+        ].filter(c => c.desc !== '');
+
+        const payload = {
+          owner_id: currentUser.id,
+          owner_email: currentUser.email,
+          equipo: document.getElementById('fEquipo').value.trim(),
+          fecha: document.getElementById('fFecha').value.trim(),
+          problematica: document.getElementById('fProblematica').value.trim(),
+          solucion: document.getElementById('fSolucion').value.trim(),
+          materiales,
+          material_otro: document.getElementById('fMaterialOtro').value.trim(),
+          producto_derivado: document.getElementById('fProductoDerivado').value.trim(),
+          territorio: document.getElementById('fTerritorio').value.trim(),
+          bosquejo_producto_url: bosquejoUrl,
+          fotos_producto: finalProductPhotoUrls,
+          video_url: document.getElementById('fVideoUrl').value.trim(),
+          empresa_nombre: document.getElementById('fEmpresaNombre').value.trim(),
+          empresa_que_ofrece: document.getElementById('fEmpresaOfrece').value.trim(),
+          valores: [
+            document.getElementById('fValor1').value.trim(),
+            document.getElementById('fValor2').value.trim(),
+            document.getElementById('fValor3').value.trim()
+          ],
+          colores,
+          elementos_logo: elementosLogo,
+          elemento_otro: document.getElementById('fElementoOtro').value.trim(),
+          representa_elemento: document.getElementById('fRepresenta').value.trim(),
+          primera_idea_url: primeraIdeaUrl,
+          bosquejo_final_url: bosquejoFinalUrl
+        };
+
+        if (editId) {
+          const { error } = await supabaseClient
+            .from('propuestas')
+            .update(payload)
+            .eq('id', editId)
+            .eq('owner_id', currentUser.id);
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient
+            .from('propuestas')
+            .insert([payload]);
+          if (error) throw error;
+        }
+
+        closeFormModal();
+        await loadProposalsFromSupabase();
+      } catch (err) {
+        console.error('Error guardando propuesta en Supabase:', err);
+        alert(`No se pudo guardar en Supabase: ${err.message}
+
+Verifica que hayas ejecutado el script SQL de la tabla "propuestas" y del bucket "propuestas-media".`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+      }
+    }
+
+    async function deleteProposal(id) {
+      if (!currentUser) return;
+      if (!confirm('¿Estás seguro de eliminar esta propuesta? Esta acción no se puede deshacer.')) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from('propuestas')
+          .delete()
+          .eq('id', id)
+          .eq('owner_id', currentUser.id);
+
+        if (error) throw error;
+        await loadProposalsFromSupabase();
+      } catch (err) {
+        alert('Error al eliminar propuesta: ' + err.message);
+      }
+    }
+
+    // 9. AUTENTICACIÓN MULTIUSUARIO (SUPABASE AUTH)
+    function openAuthModal(mode = 'login') {
+      authMode = mode;
+      updateAuthModalUI();
+      document.getElementById('authAlert').classList.add('hidden');
+      document.getElementById('authForm').reset();
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'login' ? 'register' : 'login';
+      updateAuthModalUI();
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+
+    function updateAuthModalUI() {
+      const title = document.getElementById('authTitle');
+      const btn = document.getElementById('authSubmitBtn');
+      const switchText = document.getElementById('authSwitchText');
+
+      if (authMode === 'login') {
+        title.textContent = 'Iniciar Sesión';
+        btn.textContent = 'Entrar a mi Cuenta';
+        switchText.innerHTML = `¿Aún no tienes cuenta de equipo? <button type="button" onclick="toggleAuthMode()" class="font-extrabold text-pfb-navy hover:text-pfb-orange underline cursor-pointer">Regístrate aquí</button>`;
+      } else {
+        title.textContent = 'Crear Cuenta de Equipo';
+        btn.textContent = 'Registrar Equipo';
+        switchText.innerHTML = `¿Ya tienes una cuenta registrada? <button type="button" onclick="toggleAuthMode()" class="font-extrabold text-pfb-navy hover:text-pfb-orange underline cursor-pointer">Inicia sesión</button>`;
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const alertBox = document.getElementById('authAlert');
+      const btn = document.getElementById('authSubmitBtn');
+
+      btn.disabled = true;
+      alertBox.classList.add('hidden');
+
+      try {
+        if (authMode === 'login') {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          currentUser = data.user;
+          updateAuthUI();
+          closeAuthModal();
+          renderCarousel();
+        } else {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+
+          if (data.session) {
+            currentUser = data.user;
+            updateAuthUI();
+            closeAuthModal();
+            renderCarousel();
+          } else {
+            alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-pfb-green border border-emerald-200';
+            alertBox.textContent = '¡Cuenta creada! Revisa tu correo para confirmar o inicia sesión si la confirmación está desactivada.';
+            alertBox.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        alertBox.className = 'p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        alertBox.textContent = err.message === 'Invalid login credentials'
+          ? 'Correo o contraseña incorrectos.'
+          : err.message;
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      applyFilters();
+    }
+
+    // 10. UTILIDADES
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
