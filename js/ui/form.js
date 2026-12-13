@@ -1,7 +1,7 @@
-import {$,esc,openModal,closeModal,toast} from '../utils.js';
+import {$,esc,openModal,closeModal,toast,compress} from '../utils.js';
 import {saveProp,uploadImage} from '../api.js';
 let IM={};
-const upBox=(k,l,multi)=>`<label class="lbl">${l}</label><input type="file" accept="image/jpeg,image/png" class="inp" data-up="${k}" ${multi?'multiple':''}><div id="pv-${k}" class="mt-2"></div>`;
+const upBox=(k,l,multi)=>`<label class="lbl">${l}</label><input type="file" accept="image/*" class="inp" data-up="${k}" ${multi?'multiple':''}><div id="pv-${k}" class="mt-2"></div>`;
 const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
 function pv(k){const el=$('#pv-'+k);if(k==='fotos'){el.innerHTML=`<p class="text-sm font-semibold">${IM.fotos.length} de 4</p><div class="grid grid-cols-4 gap-2">${IM.fotos.map((f,i)=>`<div class="relative"><img src="${esc(f.url)}" class="h-20 w-full object-cover rounded" alt=""><button type="button" class="absolute -top-1 -right-1 bg-nar text-white w-7 h-7 rounded-full" data-rm="${i}" aria-label="Quitar foto">×</button></div>`).join('')}</div>`;
  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{IM.fotos.splice(+b.dataset.rm,1);pv('fotos')})}
@@ -34,10 +34,12 @@ export function openForm(p,user,onSaved){const d=p?.data||{};closeModal();
  <div class="flex gap-2 mt-5"><button type="button" class="btn2 flex-1" id="back">Atrás</button><button type="button" class="btn flex-1" id="save">Guardar</button></div></div></form>`);
  ['bosquejo','fotos','logo1','logo2'].forEach(pv);
  document.querySelectorAll('[data-up]').forEach(i=>i.onchange=async()=>{const k=i.dataset.up;
-  for(const f of i.files){const url=await rd(f);if(k==='fotos'){IM.fotos.length<4?IM.fotos.push({url,file:f}):toast('Máximo 4 fotos')}else IM[k]={url,file:f}}i.value='';pv(k)});
+  for(const f0 of i.files){if(k==='fotos'&&IM.fotos.length>=4){toast('Máximo 4 fotos');break}const f=await compress(f0),url=await rd(f);if(k==='fotos')IM.fotos.push({url,file:f});else IM[k]={url,file:f}}i.value='';pv(k)});
+ const v1=()=>{const f=$('#f');for(const [n,l] of [['equipo','el nombre del equipo'],['problematica','la problemática'],['producto','el producto o solución'],['derivado','el producto derivado'],['territorio','el territorio']])if(!f[n].value.trim())return 'Completa '+l+'.';return f.querySelector('[name=materiales]:checked')||f.material_otro.value.trim()?'':'Elige al menos un material.'};
  const step=n=>{$('#s1').classList.toggle('hidden',n!==1);$('#s2').classList.toggle('hidden',n!==2);$('#stepLbl').textContent=n===1?'Paso 1 de 2 · Ficha de ideación':'Paso 2 de 2 · Identidad y logo'};
- $('#go2').onclick=()=>$('#f').equipo.value.trim()?step(2):toast('Escribe el nombre del equipo');$('#back').onclick=()=>step(1);
+ $('#go2').onclick=()=>{const e=v1();e?toast(e):step(2)};$('#back').onclick=()=>step(1);
  $('#save').onclick=async()=>{const f=$('#f'),g=n=>f[n].value,all=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),b=$('#save');
+  const e1=v1(),e2=e1||(f.empresa.value.trim()&&f.oferta.value.trim()?'':'Completa el nombre de la empresa y lo que ofrece.');if(e2){if(e1)step(1);return toast(e2)}
   b.disabled=true;b.textContent='Guardando…';
   try{const data={equipo:g('equipo'),fecha:g('fecha'),problematica:g('problematica'),producto:g('producto'),materiales:all('materiales'),material_otro:g('material_otro'),derivado:g('derivado'),territorio:g('territorio'),video:g('video'),empresa:g('empresa'),oferta:g('oferta'),valores:[0,1,2].map(i=>g('valor'+i)),colores:[0,1,2].map(i=>({hex:g('hex'+i),desc:g('cdesc'+i)})),elementos:all('elementos'),representa:g('representa'),
    bosquejo:await up(IM.bosquejo,user.id),logo1:await up(IM.logo1,user.id),logo2:await up(IM.logo2,user.id),fotos:await Promise.all(IM.fotos.map(it=>up(it,user.id)))};
