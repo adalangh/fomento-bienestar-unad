@@ -22,8 +22,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}.brand b{display:block;font-size:1.45rem;line-height:1;font-weight:700;letter-spacing:.02em}.brand small{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
 .navlks{order:3;width:100%;display:flex;justify-content:center;gap:1.8rem;border-top:1px solid var(--line);padding-top:4px}
 .navlk{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:10px 0;border-bottom:2px solid transparent}.navlk.on,.navlk:hover{border-color:var(--acc)}
-.navact{display:flex;gap:8px}.navact .btn,.navact .btn2{padding:.55rem .9rem;min-height:40px;font-size:.66rem}
-@media(min-width:768px){.navlks{order:0;width:auto;border:0;padding:0}}
+.navact{display:flex;gap:8px;order:2;width:100%}.navact>*{flex:1;min-height:44px;padding:.55rem .9rem;font-size:.68rem}.brand{min-width:0}
+@media(min-width:768px){.navlks{order:0;width:auto;border:0;padding:0}.navact{order:0;width:auto}.navact>*{flex:none;font-size:.7rem}}
 /* portada */
 .hero2{padding:2.2rem 0 2.6rem;background:linear-gradient(180deg,#fff,var(--bg))}
 .hgrid{display:grid;gap:2.2rem;align-items:center}@media(min-width:820px){.hgrid{grid-template-columns:1.05fr 1fr}}
