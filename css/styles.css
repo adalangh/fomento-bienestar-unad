@@ -22,8 +22,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}.brand b{display:block;font-size:1.45rem;line-height:1;font-weight:700;letter-spacing:.02em}.brand small{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
 .navlks{order:3;width:100%;display:flex;justify-content:center;gap:1.8rem;border-top:1px solid var(--line);padding-top:4px}
 .navlk{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;padding:10px 0;border-bottom:2px solid transparent}.navlk.on,.navlk:hover{border-color:var(--acc)}
-.navact{display:flex;gap:8px;order:2;width:100%}.navact>*{flex:1;min-height:44px;padding:.55rem .9rem;font-size:.68rem}.brand{min-width:0}
-@media(min-width:768px){.navlks{order:0;width:auto;border:0;padding:0}.navact{order:0;width:auto}.navact>*{flex:none;font-size:.7rem}}
+.navact{display:flex;gap:8px}.navact>*{min-height:44px;padding:.55rem 1.1rem;font-size:.68rem}.brand{min-width:0}@media(max-width:380px){.brand small{display:none}}
+@media(min-width:768px){.navlks{order:0;width:auto;border:0;padding:0}}
 /* portada */
 .hero2{padding:2.2rem 0 2.6rem;background:linear-gradient(180deg,#fff,var(--bg))}
 .hgrid{display:grid;gap:2.2rem;align-items:center}@media(min-width:820px){.hgrid{grid-template-columns:1.05fr 1fr}}
@@ -102,3 +102,20 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .crow{display:flex;gap:8px;margin-bottom:8px;align-items:center}.crow input[type=color]{width:52px;height:46px;border:1px solid var(--line);padding:2px;background:#fff;flex:none}
 .fbar{position:sticky;bottom:calc(-1.5rem - env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);padding:12px 0;margin-top:1.4rem;display:flex;gap:8px;z-index:4}.fbar>*{flex:1}
 .vrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.vrow span{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:.75rem;display:flex;align-items:center;justify-content:center;flex:none}
+
+/* ===== Inicio de sesión ===== */
+.sheet.auth{padding:0;max-width:56rem}
+.authg{display:grid;min-height:100dvh}
+.aside{position:relative;overflow:hidden;color:#fff;padding:calc(1.4rem + env(safe-area-inset-top)) 1.4rem 1.4rem;display:flex;flex-direction:column;justify-content:flex-end;
+ background:radial-gradient(circle at 90% 0,rgba(243,112,33,.65),transparent 45%),radial-gradient(circle at 0 100%,rgba(0,159,227,.55),transparent 50%),radial-gradient(circle at 70% 110%,rgba(28,142,75,.55),transparent 45%),#0B3568}
+.aside h2{font-size:1.7rem;font-weight:600;line-height:1.1}.aside .ap{display:none}
+.aart{display:none;gap:8px;align-items:flex-end;height:120px;margin-bottom:22px}.aart i{flex:1;border-radius:999px 999px 0 0;background:var(--acc);height:80%}.aart i:nth-child(2){background:var(--eco);height:100%}.aart i:nth-child(3){background:var(--cel);height:65%}
+.aform{padding:1.4rem 1.3rem calc(1.6rem + env(safe-area-inset-bottom))}
+@media(min-width:768px){.authg{grid-template-columns:.9fr 1.1fr;min-height:36rem}.sheet.auth{overflow:hidden}.aside{padding:2.2rem;justify-content:space-between}.aside h2{font-size:2.3rem}.aside .ap{display:block;margin-top:10px;opacity:.9;line-height:1.55;font-size:.92rem}.aart{display:flex}.aform{padding:2.4rem 2.2rem}}
+.atitle{font-size:1.8rem;font-weight:600}.asub{font-size:.88rem;opacity:.75;margin:4px 0 6px}
+.ifield{position:relative}.ifield .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none}.ifield .inp{padding-left:42px}.ifield .inp.pw{padding-right:46px}
+.eye{position:absolute;right:0;top:0;width:46px;height:100%;display:flex;align-items:center;justify-content:center;opacity:.6}.eye:hover{opacity:1}
+.amsg{display:none;padding:10px 12px;font-size:.85rem;font-weight:600;margin-top:12px}.amsg.err{display:block;background:#FFF1F0;color:#b42318;border-left:3px solid #b42318}.amsg.ok{display:block;background:#EEF8F1;color:#14653a;border-left:3px solid var(--eco)}
+.aswitch{margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.88rem}
+.alink{font-size:.82rem;font-weight:700;text-decoration:underline;padding:10px 0;display:inline-block}
+.rules{font-size:.78rem;margin-top:8px;display:grid;gap:3px;opacity:.85}.rules .okr{color:var(--eco);font-weight:700}

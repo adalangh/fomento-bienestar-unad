@@ -2,8 +2,8 @@ export const $=(s,r=document)=>r.querySelector(s);
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const svgImg=(t,c)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="${c}"/><text x="300" y="210" font-family="sans-serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${t}</text></svg>`);
 export function toast(m){const t=document.createElement('div');t.className='fixed left-1/2 -translate-x-1/2 bottom-6 z-50 bg-mar text-white px-4 py-2 rounded-lg shadow';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3000)}
-export function openModal(html){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';m.className='modal';m.innerHTML='<div class="sheet" id="sheet"></div>';document.body.append(m)}
- $('#sheet').innerHTML=`<button class="x" data-close aria-label="Cerrar">×</button>`+html;m.classList.add('open');document.body.style.overflow='hidden';return $('#sheet')}
+export function openModal(html,cls=''){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';m.className='modal';m.innerHTML='<div class="sheet" id="sheet"></div>';document.body.append(m)}
+ $('#sheet').className='sheet '+cls;$('#sheet').innerHTML=`<button class="x" data-close aria-label="Cerrar">×</button>`+html;m.classList.add('open');document.body.style.overflow='hidden';return $('#sheet')}
 export function closeModal(){$('#modal')?.classList.remove('open');document.body.style.overflow=''}
 export function embed(u){let m;const f=s=>`<iframe class="w-full aspect-video rounded-lg" src="${s}" allowfullscreen></iframe>`;
  if(m=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/))return f('https://www.youtube.com/embed/'+m[1]);

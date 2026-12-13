@@ -9,8 +9,8 @@ import {openProfile,openPassword} from '../ui/profile.js';
 let user=await getUser(),list=[],pf=null;
 onUserChange(user,u=>{user=u;boot()});
 async function boot(){renderHeader($('#hdr'),user,'panel');const app=$('#app');
- if(!user){app.innerHTML=`<div class="text-center max-w-md mx-auto py-10"><h2 class="serif text-3xl font-semibold mb-2">Módulo de gestores</h2><p class="mb-6 text-sm">Ingresa o regístrate para agregar y editar tus propuestas.</p><div class="flex gap-2"><button class="btn-w flex-1" id="login">Ingresar</button><button class="btn flex-1" id="reg">Registrarme</button></div></div>`;
-  $('#login').onclick=()=>openAuth('in');$('#reg').onclick=()=>openAuth('up');return}
+ if(!user){app.innerHTML=`<div class="text-center max-w-md mx-auto py-10"><h2 class="serif text-3xl font-semibold mb-2">Módulo de gestores</h2><p class="mb-6 text-sm">Inicia sesión para agregar y editar tus propuestas.</p><button class="btn w-full" id="login">Iniciar sesión</button></div>`;
+  $('#login').onclick=()=>openAuth('in');return}
  pf=await getPerfil(user.id);const nm=pf?.nombre_completo||user.email;
  app.innerHTML=`<div class="flex items-center gap-4 flex-wrap pb-6 border-b border-bor"><div class="avatar" aria-hidden="true">${esc(nm.trim()[0]?.toUpperCase()||'G')}</div>
  <div class="flex-1 min-w-[200px]"><p class="eyebrow2">Gestor</p><h2 class="serif text-2xl font-semibold">${esc(nm)}</h2><p class="text-sm opacity-75">${esc(pf?.correo||user.email)}${pf?.telefono?' · '+esc(pf.telefono):''}</p></div>
