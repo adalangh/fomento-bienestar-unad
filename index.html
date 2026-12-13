@@ -809,7 +809,6 @@
     let authMode = 'login'; // 'login' | 'register'
 
     // Estado temporal para las fotos del formulario (hasta 4)
-    // Cada elemento: { type: 'url' | 'file', url: string, file?: File }
     let formProductPhotos = [];
 
     // 4. INICIALIZACIÓN
@@ -817,7 +816,6 @@
       await initAuthSession();
       await loadProposalsFromSupabase();
 
-      // Escuchar cambios de sesión en tiempo real
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
         updateAuthUI();
@@ -891,7 +889,6 @@
           statusDot.className = 'w-2 h-2 rounded-full bg-pfb-lime';
           statusText.textContent = `Conectado a Supabase • ${data.length} propuesta(s) registrada(s) en la nube`;
         } else {
-          // Tabla vacía: mostrar ejemplos hasta que suban la primera
           allProposals = [...DEMO_PROPOSALS];
           isUsingDemoFallback = true;
           statusDot.className = 'w-2 h-2 rounded-full bg-pfb-sky';
@@ -1069,7 +1066,6 @@
         `;
       }).join('');
 
-      // Renderizar puntos indicadores
       const totalSteps = maxStart + 1;
       dotsContainer.innerHTML = Array.from({ length: totalSteps }, (_, i) => `
         <button onclick="goToSlide(${i})" aria-label="Ir a página ${i + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${i === currentSlideIndex ? 'w-7 bg-pfb-orange' : 'w-2.5 bg-slate-300 hover:bg-pfb-navy'}"></button>
@@ -1176,7 +1172,6 @@
         galleryEl.innerHTML = `<div class="col-span-full py-10 text-center bg-pfb-surface rounded-2xl border border-dashed border-pfb-border text-xs text-slate-500">Este equipo aún no ha subido fotografías del producto terminado.</div>`;
       }
 
-      // Renderizar video embebido (YouTube, Vimeo, Google Drive o enlace directo)
       const videoContainer = document.getElementById('dVideoContainer');
       const extLink = document.getElementById('dVideoExternalLink');
       if (hasVideo) {
@@ -1194,22 +1189,18 @@
 
     function buildVideoEmbedHTML(url) {
       const cleanUrl = url.trim();
-      // YouTube
       const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       if (ytMatch) {
         return `<div class="aspect-video w-full"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" title="Video de elaboración" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
       }
-      // Vimeo
       const vimeoMatch = cleanUrl.match(/vimeo\.com\/(\d+)/);
       if (vimeoMatch) {
         return `<div class="aspect-video w-full"><iframe class="w-full h-full" src="https://player.vimeo.com/video/${vimeoMatch[1]}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
       }
-      // Google Drive
       const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
       if (driveMatch) {
         return `<div class="aspect-video w-full"><iframe class="w-full h-full" src="https://drive.google.com/file/d/${driveMatch[1]}/preview" allow="autoplay"></iframe></div>`;
       }
-      // Enlace genérico
       return `
         <div class="p-6 text-center bg-pfb-navy text-white">
           <p class="text-sm font-bold mb-3">Video externo disponible en el siguiente enlace:</p>
@@ -1239,7 +1230,7 @@
 
     function closeDetailModal() {
       document.getElementById('detailModal').classList.add('hidden');
-      document.getElementById('dVideoContainer').innerHTML = ''; // Detener reproducción de video al cerrar
+      document.getElementById('dVideoContainer').innerHTML = '';
     }
 
     function editCurrentProposal() {
@@ -1285,7 +1276,6 @@
           cb.checked = Array.isArray(item.materiales) && item.materiales.includes(cb.value);
         });
 
-        // Cargar fotos existentes (hasta 4)
         if (Array.isArray(item.fotos_producto)) {
           formProductPhotos = item.fotos_producto.slice(0, 4).map(url => ({ type: 'url', url }));
         }
@@ -1294,7 +1284,6 @@
           document.getElementById('previewBosquejo').innerHTML = `<img src="${escapeHtml(item.bosquejo_producto_url)}" class="h-28 rounded-xl border object-cover" />`;
         }
 
-        // Paso 2
         document.getElementById('fEmpresaNombre').value = item.empresa_nombre || '';
         document.getElementById('fEmpresaOfrece').value = item.empresa_que_ofrece || '';
         const vals = item.valores || [];
@@ -1364,7 +1353,6 @@
       }
     }
 
-    // Gestión de hasta 4 fotos del producto terminado
     function handleProductPhotosSelect(input) {
       const files = Array.from(input.files || []);
       if (!files.length) return;
@@ -1414,7 +1402,6 @@
       `).join('');
     }
 
-    // Subir un archivo individual a Supabase Storage
     async function uploadFileToSupabaseStorage(file, folder) {
       const ext = file.name.split('.').pop() || 'jpg';
       const filePath = `${currentUser.id}/${folder}/${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
@@ -1448,7 +1435,6 @@
         const editId = document.getElementById('editProposalId').value;
         const existingItem = editId ? allProposals.find(p => String(p.id) === String(editId)) : null;
 
-        // 1. Subir imágenes individuales si se seleccionaron nuevas
         const bosquejoFile = document.getElementById('fBosquejoFile').files[0];
         const primeraIdeaFile = document.getElementById('fPrimeraIdeaFile').files[0];
         const bosquejoFinalFile = document.getElementById('fBosquejoFinalFile').files[0];
@@ -1465,7 +1451,6 @@
           ? await uploadFileToSupabaseStorage(bosquejoFinalFile, 'logos')
           : (existingItem?.bosquejo_final_url || '');
 
-        // 2. Subir las hasta 4 fotos del producto terminado
         const finalProductPhotoUrls = [];
         for (const photoObj of formProductPhotos.slice(0, 4)) {
           if (photoObj.type === 'file' && photoObj.file) {
@@ -1476,7 +1461,6 @@
           }
         }
 
-        // 3. Recopilar campos del formulario
         const materiales = Array.from(document.querySelectorAll('input[name="fMaterial"]:checked')).map(cb => cb.value);
         const elementosLogo = Array.from(document.querySelectorAll('input[name="fElemento"]:checked')).map(cb => cb.value);
 
@@ -1533,9 +1517,7 @@
         await loadProposalsFromSupabase();
       } catch (err) {
         console.error('Error guardando propuesta en Supabase:', err);
-        alert(`No se pudo guardar en Supabase: ${err.message}
-
-Verifica que hayas ejecutado el script SQL de la tabla "propuestas" y del bucket "propuestas-media".`);
+        alert(`No se pudo guardar en Supabase: ${err.message}\n\nVerifica que hayas ejecutado el script SQL de la tabla "propuestas" y del bucket "propuestas-media".`);
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHTML;
