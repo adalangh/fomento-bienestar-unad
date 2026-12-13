@@ -1,3 +1,2 @@
--- Tu proyecto "Planfomento" ya tiene la tabla public.propuestas (columnas planas), sus políticas RLS
--- y el bucket público propuestas-media. No hay nada que ejecutar.
--- js/api.js traduce entre esas columnas y la interfaz.
+-- La tabla public.gestores (nombre, correo, teléfono) y su trigger ya fueron creados en el proyecto Planfomento.
+-- No hay nada que ejecutar.
