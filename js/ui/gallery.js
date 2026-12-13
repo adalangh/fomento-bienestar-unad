@@ -12,7 +12,7 @@ export function mountGallery(root,{onOpen}){
   $('#chips',root).innerHTML=[['','Todo',list.length],...MATS.map(m=>[m,m,list.filter(p=>(p.data.materiales||[]).includes(m)).length])].map(([k,t,n])=>`<button class="ctab ${k===mat?'on':''}" data-mat="${k}">${t}<small>${n}</small></button>`).join('');
   $('#count',root).textContent=`${L.length} ${L.length===1?'pieza':'piezas'}`;
   $('#grid',root).innerHTML=L.slice(0,shown).map(p=>card(p,{ref:String(list.length-list.indexOf(p)).padStart(3,'0')})).join('');
-  $('#more',root).classList.toggle('hidden',L.length<=shown);$('#empty',root).classList.toggle('hidden',L.length>0)}
+  $('#more',root).classList.toggle('hidden',L.length<=shown);$('#empty',root).textContent=list.length?'No encontramos propuestas con esos filtros.':'Aún no hay propuestas publicadas. Los gestores registrados pueden subir la primera.';$('#empty',root).classList.toggle('hidden',L.length>0)}
  root.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),c=e.target.closest('[data-mat]');
   if(o)onOpen(o.dataset.open);if(c){mat=c.dataset.mat;shown=STEP;render()}if(e.target.id==='more'){shown+=STEP;render()}});
  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.open)onOpen(e.target.dataset.open)});

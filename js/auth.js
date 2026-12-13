@@ -7,13 +7,13 @@ export function onUserChange(cur,cb){let id=cur?.id;sb.auth.onAuthStateChange((_
 const base=()=>location.href.replace(/[^/]*$/,'').replace(/[?#].*$/,'');
 const ERR={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Confirma tu correo antes de ingresar (revisa tu bandeja).','User already registered':'Ese correo ya está registrado.'};
 const tr=m=>ERR[m]||(/rate limit/i.test(m)?'Demasiados intentos. Espera unos minutos.':m);
-const fld=(id,l,type='text',ac='')=>`<label class="lbl" for="${id}">${l}</label><input id="${id}" type="${type}" autocomplete="${ac}" class="inp">`;
+const fld=(id,l,type='text',ac='',h='')=>`<label class="lbl" for="${id}">${l}</label>${h?`<p class="hint">${h}</p>`:''}<input id="${id}" type="${type}" autocomplete="${ac}" class="inp">`;
 const tabs=m=>`<div class="flex border-b border-bor mb-3">${[['in','Ingresar'],['up','Registrarme']].map(([k,t])=>`<button data-mode="${k}" class="flex-1 py-3 font-bold border-b-2 ${m===k?'border-nar text-nar':'border-transparent'}">${t}</button>`).join('')}</div>`;
 export function openAuth(mode='in'){
  const s=openModal(mode==='rec'?`<h2 class="font-extrabold text-xl mb-1">Recuperar contraseña</h2><p class="text-sm mb-2">Te enviaremos un enlace al correo para crear una nueva.</p>${fld('em','Correo','email','email')}
   <button class="btn w-full mt-4" id="go">Enviar enlace</button><button data-mode="in" class="w-full py-3 text-sm font-bold underline">Volver a ingresar</button><p id="msg" class="text-sm mt-1" role="alert"></p>`
  :mode==='up'?`<h2 class="font-extrabold text-xl mb-1">Registro de gestores</h2><p class="text-sm mb-1">Crea tu cuenta para subir y editar propuestas.</p>${tabs('up')}
-  ${fld('nm','Nombre completo','text','name')}${fld('em','Correo electrónico','email','email')}${fld('tel','Número de teléfono','tel','tel')}${fld('pw','Contraseña (mínimo 8 caracteres)','password','new-password')}${fld('pw2','Confirmar contraseña','password','new-password')}
+  ${fld('nm','Nombre completo','text','name','Nombre y apellido. Se mostrará en tu panel de gestor.')}${fld('em','Correo electrónico','email','email','Usa un correo que revises: ahí llegan la confirmación y la recuperación de contraseña.')}${fld('tel','Número de teléfono','tel','tel','Solo números. Si es de otro país, empieza con +.')}${fld('pw','Crea una contraseña','password','new-password','Mínimo 8 caracteres. Mezcla letras y números para que sea más segura.')}${fld('pw2','Confirma tu contraseña','password','new-password','Escríbela otra vez para asegurarnos de que es la misma.')}
   <p id="match" class="text-xs mt-1 h-4"></p><label class="text-sm"><input type="checkbox" id="sh"> Mostrar contraseñas</label>
   <button class="btn w-full mt-3" id="go">Crear cuenta</button><p id="msg" class="text-sm mt-2 text-red-600" role="alert"></p>`
  :`<h2 class="font-extrabold text-xl mb-1">Acceso para gestores</h2>${tabs('in')}${fld('em','Correo electrónico','email','email')}${fld('pw','Contraseña','password','current-password')}

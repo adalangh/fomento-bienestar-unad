@@ -1,47 +1,62 @@
 import {$,esc,openModal,closeModal,toast,compress} from '../utils.js';
 import {saveProp,uploadImage} from '../api.js';
 let IM={};
-const upBox=(k,l,multi)=>`<label class="lbl">${l}</label><input type="file" accept="image/*" class="inp" data-up="${k}" ${multi?'multiple':''}><div id="pv-${k}" class="mt-2"></div>`;
 const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
-function pv(k){const el=$('#pv-'+k);if(k==='fotos'){el.innerHTML=`<p class="text-sm font-semibold">${IM.fotos.length} de 4</p><div class="grid grid-cols-4 gap-2">${IM.fotos.map((f,i)=>`<div class="relative"><img src="${esc(f.url)}" class="h-20 w-full object-cover rounded" alt=""><button type="button" class="absolute -top-1 -right-1 bg-nar text-white w-7 h-7 rounded-full" data-rm="${i}" aria-label="Quitar foto">×</button></div>`).join('')}</div>`;
- el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{IM.fotos.splice(+b.dataset.rm,1);pv('fotos')})}
- else el.innerHTML=IM[k]?`<img src="${esc(IM[k].url)}" class="h-28 rounded border border-bor" alt="Vista previa">`:''}
 const up=(it,uid)=>it?(it.file?uploadImage(it.file,uid):it.url):'';
+const REQ=[['equipo',1,'Escribe el nombre de tu equipo.'],['problematica',1,'Cuéntanos qué problema identificaste.'],['producto',1,'Describe el producto o solución que propones.'],['materiales',1,'Elige al menos un material.'],['derivado',1,'Indica en qué producto se transforma el material.'],['territorio',1,'Indica la comunidad o territorio que beneficias.'],['empresa',2,'Escribe el nombre de tu empresa o marca.'],['oferta',2,'Cuéntanos qué ofrece tu empresa.']];
+const sec=(n,t,h,body)=>`<section class="sec"><div class="sech2"><span>${n}</span><h3>${t}</h3></div>${h?`<p class="hint">${h}</p>`:''}${body}</section>`;
+const fg=(f,label,hint,ctrl,req=1,msg='Este campo es obligatorio.')=>`<div class="fg" data-f="${f}"><label class="lbl" for="${f}">${label} ${req?'<span class="req">*</span>':'<span class="opt">(opcional)</span>'}</label>${hint?`<p class="hint">${hint}</p>`:''}${ctrl}<p class="err">${msg}</p></div>`;
+const txt=(n,v,max,area,ph='')=>(area?`<textarea id="${n}" name="${n}" class="inp" rows="3" maxlength="${max}" placeholder="${ph}">${esc(v)}</textarea>`:`<input id="${n}" name="${n}" class="inp" maxlength="${max}" placeholder="${ph}" value="${esc(v)}">`)+`<small class="cnt" data-c="${n}"></small>`;
+const pills=(n,o,s=[])=>`<div class="pills">${o.map(x=>`<label class="pill"><input type="checkbox" class="sr" name="${n}" value="${x}" ${s.includes(x)?'checked':''}><span>${x}</span></label>`).join('')}</div>`;
+const drop=(k,t)=>`<label class="drop" for="up-${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F37021" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg><b>${t}</b><small>Toca para elegir una foto o tomarla con la cámara</small></label><input id="up-${k}" type="file" accept="image/*" class="sr" data-up="${k}"><div id="pv-${k}"></div>`;
+function pv(k){const el=$('#pv-'+k);if(!el)return;
+ if(k==='fotos'){el.innerHTML=`<div class="slots mt-2">${[0,1,2,3].map(i=>IM.fotos[i]?`<div class="slot"><img src="${esc(IM.fotos[i].url)}" alt="Foto ${i+1}"><button type="button" class="rm" data-rm="${i}" aria-label="Quitar foto ${i+1}">×</button></div>`:`<div class="slot">${i===IM.fotos.length?'<label for="up-fotos" aria-label="Agregar foto">+</label>':i+1}</div>`).join('')}</div><p class="progt">${IM.fotos.length} de 4 fotos</p>`;
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{IM.fotos.splice(+b.dataset.rm,1);pv('fotos')})}
+ else{el.innerHTML=IM[k]?`<div class="prev"><img src="${esc(IM[k].url)}" alt="Vista previa"><button type="button" class="rm" data-rm1="${k}" aria-label="Quitar imagen">×</button></div>`:'';el.querySelector('[data-rm1]')?.addEventListener('click',()=>{IM[k]=null;pv(k)})}}
 export function openForm(p,user,onSaved){const d=p?.data||{};closeModal();
  IM={bosquejo:d.bosquejo?{url:d.bosquejo}:null,logo1:d.logo1?{url:d.logo1}:null,logo2:d.logo2?{url:d.logo2}:null,fotos:(d.fotos||[]).map(url=>({url}))};
- const ck=(n,o,s=[])=>o.map(x=>`<label class="inline-flex items-center gap-1 mr-4 py-1 text-sm"><input type="checkbox" name="${n}" value="${x}" ${s.includes(x)?'checked':''} class="w-5 h-5"> ${x}</label>`).join('');
- const v=x=>esc(x??''),cl=d.colores||[{},{},{}],vl=d.valores||[];
- openModal(`<h2 class="font-extrabold text-xl pr-10">${p?'Editar':'Nueva'} propuesta</h2><p id="stepLbl" class="text-sm mb-2">Paso 1 de 2 · Ficha de ideación</p>
- <form id="f" onsubmit="return false"><div id="s1">
- <label class="lbl">Nombre del equipo</label><input name="equipo" class="inp" value="${v(d.equipo)}">
- <label class="lbl">Fecha</label><input name="fecha" type="date" class="inp" value="${v(d.fecha)}">
- <label class="lbl">1. Problemática identificada</label><textarea name="problematica" class="inp" rows="2">${v(d.problematica)}</textarea>
- <label class="lbl">2. Producto o solución propuesta</label><textarea name="producto" class="inp" rows="2">${v(d.producto)}</textarea>
- <label class="lbl">3. Material que utilizarán</label>${ck('materiales',['Plástico','Cartón','Tela','Otro'],d.materiales||[])}<input name="material_otro" class="inp mt-2" placeholder="Otro material" value="${v(d.material_otro)}">
- <label class="lbl">4. Producto derivado del material</label><input name="derivado" class="inp" value="${v(d.derivado)}">
- <label class="lbl">5. Comunidad o territorio de impacto</label><input name="territorio" class="inp" value="${v(d.territorio)}">
- ${upBox('bosquejo','6. Bosquejo del producto final')}${upBox('fotos','Galería del producto terminado (hasta 4 fotos)',1)}
- <label class="lbl">Enlace del video de elaboración</label><input name="video" type="url" class="inp" placeholder="YouTube, Vimeo, Drive o enlace directo" value="${v(d.video)}">
- <button type="button" class="btn w-full mt-5" id="go2">Siguiente</button></div>
- <div id="s2" class="hidden">
- <label class="lbl">1. Nombre de la empresa o marca</label><input name="empresa" class="inp" value="${v(d.empresa)}">
- <label class="lbl">¿Qué ofrece o qué necesidad atiende?</label><textarea name="oferta" class="inp" rows="2">${v(d.oferta)}</textarea>
- <label class="lbl">3 valores que la guían</label>${[0,1,2].map(i=>`<input name="valor${i}" class="inp mb-1" placeholder="Valor ${i+1}" value="${v(vl[i])}">`).join('')}
- <label class="lbl">2. Colores elegidos y qué comunica cada uno</label>${[0,1,2].map(i=>`<div class="flex gap-2 mb-1"><input type="color" name="hex${i}" value="${cl[i]?.hex||['#0B3568','#009FE3','#F37021'][i]}" class="h-11 w-14 shrink-0"><input name="cdesc${i}" class="inp" placeholder="¿Qué comunica?" value="${v(cl[i]?.desc)}"></div>`).join('')}
- <label class="lbl">3. Elementos del logo</label>${ck('elementos',['Ícono','Curvas','Líneas','Figuras','Letras','Otro'],d.elementos||[])}
- <label class="lbl">¿Qué representa el elemento principal?</label><input name="representa" class="inp" value="${v(d.representa)}">
- ${upBox('logo1','4. Primera idea del logo')}${upBox('logo2','5. Bosquejo final del logo')}
- <div class="flex gap-2 mt-5"><button type="button" class="btn2 flex-1" id="back">Atrás</button><button type="button" class="btn flex-1" id="save">Guardar</button></div></div></form>`);
+ const cl=d.colores||[],vl=d.valores||[],hoy=new Date().toISOString().slice(0,10),dc=['#0B3568','#009FE3','#F37021'];
+ openModal(`<h2 class="serif text-2xl font-semibold pr-10">${p?'Editar propuesta':'Nueva propuesta'}</h2>
+ <div class="stp" id="stp"><div class="on"><b>1</b>Tu idea</div><hr><div><b>2</b>Tu marca</div></div>
+ <div class="prog"><i id="pbar"></i></div><p class="progt" id="ptxt"></p>
+ <form id="f" onsubmit="return false" novalidate><div id="s1">
+ ${sec(1,'Tu equipo','Los campos con <span class="req">*</span> son obligatorios. Escribe con tus palabras: no hay respuestas correctas o incorrectas.',
+  fg('equipo','Nombre del equipo','Como quieres que te conozcan en la colección.',txt('equipo',d.equipo,60))+fg('fecha','Fecha','',`<input id="fecha" name="fecha" type="date" class="inp" value="${esc(d.fecha||hoy)}">`,0))}
+ ${sec(2,'El problema y tu solución','Piensa en tu comunidad: ¿qué situación quieres mejorar y cómo?',
+  fg('problematica','¿Qué problema identificaron?','Cuenta qué situación afecta a la comunidad y por qué importa. Con 2 o 3 frases basta.',txt('problematica',d.problematica,400,1))+fg('producto','¿Qué producto o solución proponen?','Ponle nombre y explica para qué sirve.',txt('producto',d.producto,300,1)))}
+ ${sec(3,'Materiales y territorio','Aquí contamos con qué lo harán y a quién beneficia.',
+  fg('materiales','¿Qué material reutilizarán?','Marca todos los que apliquen.',pills('materiales',['Plástico','Cartón','Tela','Otro'],d.materiales||[])+`<input name="material_otro" class="inp" style="margin-top:8px" maxlength="60" placeholder="¿Otro material? Escríbelo aquí" value="${esc(d.material_otro||'')}">`,1,'Elige al menos un material.')+
+  fg('derivado','¿En qué producto se transforma?','El objeto final que sale de ese material.',txt('derivado',d.derivado,200))+fg('territorio','Comunidad o territorio de impacto','Barrio, vereda, municipio o comunidad que se beneficia.',txt('territorio',d.territorio,120)))}
+ ${sec(4,'Evidencias','Las imágenes hacen que tu propuesta destaque. Se optimizan solas para que no pesen.',
+  fg('bosquejo','Bosquejo del producto final','Un dibujo o boceto de cómo se verá.',drop('bosquejo','Subir bosquejo'),0)+
+  fg('fotos','Fotos del producto terminado','Hasta 4 fotos reales. Puedes quitar cualquiera con la ×.',drop('fotos','Subir fotos'),0)+
+  fg('video','Video de elaboración','Pega el enlace de YouTube, Vimeo o Google Drive. Verifica que cualquiera con el enlace pueda verlo.',`<input id="video" name="video" type="url" inputmode="url" class="inp" placeholder="https://" value="${esc(d.video||'')}">`,0))}
+ </div><div id="s2" class="hidden">
+ ${sec(5,'Tu empresa o marca','Ahora imagina tu producto como un negocio.',
+  fg('empresa','Nombre de la empresa o marca','',txt('empresa',d.empresa,80))+fg('oferta','¿Qué ofrece o qué necesidad atiende?','Lo que le prometes a tus clientes.',txt('oferta',d.oferta,300,1))+
+  fg('valores','Tres valores que la guían','Una palabra o frase corta en cada casilla.',[0,1,2].map(i=>`<div class="vrow"><span>${i+1}</span><input name="valor${i}" class="inp" maxlength="40" value="${esc(vl[i]||'')}" aria-label="Valor ${i+1}"></div>`).join(''),0))}
+ ${sec(6,'Colores del logo','Elige tres colores y explica qué transmite cada uno.',[0,1,2].map(i=>`<div class="crow"><input type="color" name="hex${i}" value="${cl[i]?.hex||dc[i]}" aria-label="Color ${i+1}"><input name="cdesc${i}" class="inp" maxlength="80" placeholder="¿Qué comunica el color ${i+1}?" value="${esc(cl[i]?.desc||'')}"></div>`).join(''))}
+ ${sec(7,'Diseño del logo','Cuéntanos cómo será y sube tus bocetos.',
+  fg('elementos','¿Qué elementos incluirá?','Marca los que apliquen.',pills('elementos',['Ícono','Curvas','Líneas','Figuras','Letras','Otro'],d.elementos||[]),0)+
+  fg('representa','¿Qué representa el elemento principal?','Explica por qué lo escogieron.',txt('representa',d.representa,200),0)+
+  fg('logo1','Primera idea del logo','El primer boceto, aunque no sea perfecto.',drop('logo1','Subir primera idea'),0)+
+  fg('logo2','Bosquejo final del logo','Cómo quedó después de mejorarlo.',drop('logo2','Subir bosquejo final'),0))}
+ </div><div class="fbar"><button type="button" class="btn-w hidden" id="back">Atrás</button><button type="button" class="btn" id="go2">Siguiente: tu marca</button><button type="button" class="btn hidden" id="save">Guardar propuesta</button></div></form>`);
+ const f=$('#f'),val=n=>n==='materiales'?!!(f.querySelector('[name=materiales]:checked')||f.material_otro.value.trim()):f[n].value.trim().length>0;
+ const upd=()=>{const ok=REQ.filter(([n])=>val(n)).length,pc=Math.round(ok/REQ.length*100);$('#pbar').style.width=pc+'%';$('#ptxt').textContent=pc===100?'¡Ficha completa! Ya puedes guardarla.':`Tu ficha va en ${pc} % · faltan ${REQ.length-ok} campo${REQ.length-ok===1?'':'s'} obligatorio${REQ.length-ok===1?'':'s'}`;
+  f.querySelectorAll('[data-c]').forEach(c=>{const i=f[c.dataset.c];c.textContent=`${i.value.length}/${i.maxLength}`});REQ.forEach(([n])=>{if(val(n))f.querySelector(`[data-f=${n}]`)?.classList.remove('bad')})};
+ f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
  ['bosquejo','fotos','logo1','logo2'].forEach(pv);
- document.querySelectorAll('[data-up]').forEach(i=>i.onchange=async()=>{const k=i.dataset.up;
-  for(const f0 of i.files){if(k==='fotos'&&IM.fotos.length>=4){toast('Máximo 4 fotos');break}const f=await compress(f0),url=await rd(f);if(k==='fotos')IM.fotos.push({url,file:f});else IM[k]={url,file:f}}i.value='';pv(k)});
- const v1=()=>{const f=$('#f');for(const [n,l] of [['equipo','el nombre del equipo'],['problematica','la problemática'],['producto','el producto o solución'],['derivado','el producto derivado'],['territorio','el territorio']])if(!f[n].value.trim())return 'Completa '+l+'.';return f.querySelector('[name=materiales]:checked')||f.material_otro.value.trim()?'':'Elige al menos un material.'};
- const step=n=>{$('#s1').classList.toggle('hidden',n!==1);$('#s2').classList.toggle('hidden',n!==2);$('#stepLbl').textContent=n===1?'Paso 1 de 2 · Ficha de ideación':'Paso 2 de 2 · Identidad y logo'};
- $('#go2').onclick=()=>{const e=v1();e?toast(e):step(2)};$('#back').onclick=()=>step(1);
- $('#save').onclick=async()=>{const f=$('#f'),g=n=>f[n].value,all=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),b=$('#save');
-  const e1=v1(),e2=e1||(f.empresa.value.trim()&&f.oferta.value.trim()?'':'Completa el nombre de la empresa y lo que ofrece.');if(e2){if(e1)step(1);return toast(e2)}
+ document.querySelectorAll('[data-up]').forEach(i=>{if(i.dataset.up==='fotos')i.multiple=true;i.onchange=async()=>{const k=i.dataset.up;
+  for(const f0 of i.files){if(k==='fotos'&&IM.fotos.length>=4){toast('Máximo 4 fotos');break}const c=await compress(f0),url=await rd(c);if(k==='fotos')IM.fotos.push({url,file:c});else IM[k]={url,file:c}}i.value='';pv(k)}});
+ let cur=1;const step=n=>{cur=n;$('#s1').classList.toggle('hidden',n!==1);$('#s2').classList.toggle('hidden',n!==2);$('#back').classList.toggle('hidden',n===1);$('#go2').classList.toggle('hidden',n!==1);$('#save').classList.toggle('hidden',n!==2);
+  $('#stp').innerHTML=`<div class="${n===1?'on':'done'}"><b>${n===1?1:'✓'}</b>Tu idea</div><hr><div class="${n===2?'on':''}"><b>2</b>Tu marca</div>`;$('#modal').scrollTo({top:0,behavior:'smooth'})};
+ const check=s=>{let first=null;for(const [n,st] of REQ){if(st>s)continue;if(!val(n)){const g=f.querySelector(`[data-f=${n}]`);g.classList.add('bad');first=first||{n,st,g}}}
+  if(first){step(first.st);setTimeout(()=>{first.g.scrollIntoView({block:'center',behavior:'smooth'});first.g.querySelector('input,textarea')?.focus({preventScroll:true})},120);toast(REQ.find(r=>r[0]===first.n)[2]);return false}return true};
+ $('#go2').onclick=()=>{if(check(1))step(2)};$('#back').onclick=()=>step(1);
+ $('#save').onclick=async()=>{if(!check(2))return;const g=n=>f[n].value.trim(),all=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),b=$('#save');
   b.disabled=true;b.textContent='Guardando…';
-  try{const data={equipo:g('equipo'),fecha:g('fecha'),problematica:g('problematica'),producto:g('producto'),materiales:all('materiales'),material_otro:g('material_otro'),derivado:g('derivado'),territorio:g('territorio'),video:g('video'),empresa:g('empresa'),oferta:g('oferta'),valores:[0,1,2].map(i=>g('valor'+i)),colores:[0,1,2].map(i=>({hex:g('hex'+i),desc:g('cdesc'+i)})),elementos:all('elementos'),representa:g('representa'),
+  try{const data={equipo:g('equipo'),fecha:g('fecha'),problematica:g('problematica'),producto:g('producto'),materiales:all('materiales'),material_otro:g('material_otro'),derivado:g('derivado'),territorio:g('territorio'),video:g('video'),empresa:g('empresa'),oferta:g('oferta'),valores:[0,1,2].map(i=>g('valor'+i)),colores:[0,1,2].map(i=>({hex:f['hex'+i].value,desc:g('cdesc'+i)})),elementos:all('elementos'),representa:g('representa'),
    bosquejo:await up(IM.bosquejo,user.id),logo1:await up(IM.logo1,user.id),logo2:await up(IM.logo2,user.id),fotos:await Promise.all(IM.fotos.map(it=>up(it,user.id)))};
-   await saveProp(data,p?.id,user);closeModal();toast('Propuesta guardada');onSaved()}
-  catch(e){toast(e.message||'No se pudo guardar');b.disabled=false;b.textContent='Guardar'}}}
+   await saveProp(data,p?.id,user);closeModal();toast('¡Propuesta guardada!');onSaved()}
+  catch(e){toast(e.message||'No se pudo guardar');b.disabled=false;b.textContent='Guardar propuesta'}}}
