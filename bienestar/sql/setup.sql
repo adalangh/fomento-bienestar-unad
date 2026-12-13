@@ -1,2 +1,0 @@
--- La tabla public.gestores (nombre, correo, teléfono) y su trigger ya fueron creados en el proyecto Planfomento.
--- No hay nada que ejecutar.

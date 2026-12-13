@@ -1,1 +1,0 @@
-tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','sans-serif']},colors:{mar:'#0B3568',mar2:'#072448',nar:'#F37021',eco:'#1C8E4B',ecol:'#6CC24A',cel:'#009FE3',sur:'#F4F7FB',bor:'#DCE5F0'}}}}
