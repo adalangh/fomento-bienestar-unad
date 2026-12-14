@@ -22,7 +22,7 @@ export function openViewer(p,{user,onChange}){const d=p.data,own=user&&p.owner_i
  const s=openModal(`${carousel}<button class="sdown" id="sdown" type="button">Ver descripción <span aria-hidden="true">↓</span></button>
  <div class="mt-5" id="desc"><p class="pteam">${esc(d.empresa||'Propuesta')}</p><h2 class="serif vtitle">${esc(d.equipo)}</h2><p class="text-sm mt-2" style="opacity:.75">${esc(d.territorio)}${d.fecha?' · '+esc(d.fecha):''}</p>
  <div class="flex flex-wrap gap-2 mt-3 mb-4">${mats.map(m=>`<span class="mchip">${esc(m)}</span>`).join('')}</div>
- ${socs.length?`<p class="lbl" style="margin:0 0 8px;color:#F37021">Redes sociales</p><div class="socs">${socs.map(r=>`<a class="soc" style="background:${r.bg}" href="${esc(d.redes[r.k])}" target="_blank" rel="noopener noreferrer" aria-label="${r.n} de ${esc(d.equipo)}" title="${r.n}">${icon(r)}</a>`).join('')}</div>`:''}
+ ${socs.length?`<p class="lbl" style="margin:0 0 8px;color:#F37021">Redes sociales</p><div class="socs">${socs.map(r=>`<a class="soc" href="${esc(d.redes[r.k])}" target="_blank" rel="noopener noreferrer" aria-label="${r.n} de ${esc(d.equipo)}" title="${r.n}">${icon(r,28)}</a>`).join('')}</div>`:''}
  <div class="flex border-b border-bor mb-4 overflow-x-auto" role="tablist">${['Ideación','Identidad y logo','Video'].map((t,i)=>`<button role="tab" aria-selected="${i==0}" class="tab" data-tab="${i}">${t}</button>`).join('')}</div>
  ${panes.map((h,i)=>`<section data-pane="${i}" class="${i?'hidden':''}">${h}</section>`).join('')}
  <div class="flex flex-wrap gap-2 mt-6"><button class="btn-w flex-1" id="shBtn">Compartir</button>${own?'<button class="btn2 flex-1" id="edBtn">Editar</button><button class="btn flex-1" id="delBtn">Eliminar</button>':''}</div></div>`);
