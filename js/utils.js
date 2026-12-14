@@ -5,11 +5,19 @@ export function toast(m){const t=document.createElement('div');t.className='fixe
 export function openModal(html,cls=''){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';m.className='modal';m.innerHTML='<div class="sheet" id="sheet"></div>';document.body.append(m)}
  $('#sheet').className='sheet '+cls;$('#sheet').innerHTML=`<button class="x" data-close aria-label="Cerrar">×</button>`+html;m.classList.add('open');document.body.style.overflow='hidden';return $('#sheet')}
 export function closeModal(){$('#modal')?.classList.remove('open');document.body.style.overflow=''}
-export function embed(u){let m;const f=s=>`<iframe class="w-full aspect-video rounded-lg" src="${s}" allowfullscreen></iframe>`;
- if(m=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/))return f('https://www.youtube.com/embed/'+m[1]);
- if(m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/))return f('https://player.vimeo.com/video/'+m[1]);
- if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))return f(`https://drive.google.com/file/d/${m[1]}/preview`);
- return `<video class="w-full rounded-lg" src="${esc(u)}" controls playsinline></video>`}
+const NET=[[/facebook\.com|fb\.watch|fb\.com/,'Facebook'],[/instagram\.com/,'Instagram'],[/tiktok\.com/,'TikTok'],[/youtu\.?be/,'YouTube'],[/vimeo\.com/,'Vimeo'],[/drive\.google\.com/,'Google Drive']];
+export function embed(u){u=String(u||'').trim();if(!/^https?:\/\//i.test(u))return '<p class="text-sm" style="opacity:.7">El enlace del video no es válido.</p>';
+ const fr=(src,cls='aspect-video w-full')=>`<iframe class="vframe ${cls}" src="${src}" title="Video del equipo" allowfullscreen loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>`;let m,h='';
+ if(m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/))h=fr('https://www.youtube.com/embed/'+m[1]);
+ else if(m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/))h=fr('https://player.vimeo.com/video/'+m[1]);
+ else if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))h=fr(`https://drive.google.com/file/d/${m[1]}/preview`);
+ else if(m=u.match(/instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]+)/))h=fr(`https://www.instagram.com/${m[1]==='reels'?'reel':m[1]}/${m[2]}/embed`,'vport');
+ else if(m=u.match(/tiktok\.com\/.*\/video\/(\d+)/))h=fr('https://www.tiktok.com/embed/v2/'+m[1],'vport tt');
+ else if(/facebook\.com|fb\.watch|fb\.com/.test(u))h=fr('https://www.facebook.com/plugins/video.php?show_text=false&href='+encodeURIComponent(u),/\/reel/.test(u)?'vport':'aspect-video w-full');
+ else if(/\.(mp4|webm|mov|ogg)(\?|$)/i.test(u))h=`<video class="w-full" src="${esc(u)}" controls playsinline></video>`;
+ let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch{}
+ const name=(NET.find(([r])=>r.test(u))||[0,host])[1];
+ return h+`<a class="vlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${h?'Abrir el video en '+esc(name):'Ver el video en '+esc(name)} ↗</a>`+(h&&/facebook|instagram|tiktok/.test(u)?'<p class="hint" style="margin-top:6px">Si el video no se ve aquí, es porque la publicación no es pública. Usa el enlace de arriba.</p>':'')}
 export const img=(s,a)=>s?`<img src="${esc(s)}" data-lb="${esc(s)}" class="rounded-lg border border-bor w-full max-h-64 object-contain bg-sur" alt="${a}">`:'<p class="text-sm opacity-60">Sin imagen</p>';
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]'))closeModal();

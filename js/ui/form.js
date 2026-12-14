@@ -1,5 +1,6 @@
 import {$,esc,openModal,closeModal,toast,compress} from '../utils.js';
 import {saveProp,uploadImage} from '../api.js';
+import {REDES,icon,normalizar} from './redes.js';
 let IM={};
 const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
 const up=(it,uid)=>it?(it.file?uploadImage(it.file,uid):it.url):'';
@@ -30,7 +31,7 @@ export function openForm(p,user,onSaved){const d=p?.data||{};closeModal();
  ${sec(4,'Evidencias','Las imágenes hacen que tu propuesta destaque. Se optimizan solas para que no pesen.',
   fg('bosquejo','Bosquejo del producto final','Un dibujo o boceto de cómo se verá.',drop('bosquejo','Subir bosquejo'),0)+
   fg('fotos','Fotos del producto terminado','Hasta 4 fotos reales del producto ya terminado. Se recortan en formato cuadrado (1:1) para que todas se vean del mismo tamaño. Puedes quitar cualquiera con la ×.',drop('fotos','Subir fotos'),0)+
-  fg('video','Video de elaboración','Pega el enlace de YouTube, Vimeo o Google Drive. Verifica que cualquiera con el enlace pueda verlo.',`<input id="video" name="video" type="url" inputmode="url" class="inp" placeholder="https://" value="${esc(d.video||'')}">`,0))}
+  fg('video','Video de elaboración','Pega el enlace de tu video. Funciona con YouTube, Vimeo, Google Drive, Facebook, Instagram y TikTok. Si es de una red social, la publicación debe ser pública para que todos puedan verla.',`<input id="video" name="video" type="url" inputmode="url" class="inp" placeholder="Pega aquí el enlace (https://…)" value="${esc(d.video||'')}"><div class="pills" style="margin-top:8px">${['YouTube','Vimeo','Drive','Facebook','Instagram','TikTok'].map(n=>`<span class="mchip">${n}</span>`).join('')}</div>`,0))}
  </div><div id="s2" class="hidden">
  ${sec(5,'Tu empresa o marca','Ahora imagina tu producto como un negocio.',
   fg('empresa','Nombre de la empresa o marca','',txt('empresa',d.empresa,80))+fg('oferta','¿Qué ofrece o qué necesidad atiende?','Lo que le prometes a tus clientes.',txt('oferta',d.oferta,300,1))+
@@ -41,6 +42,7 @@ export function openForm(p,user,onSaved){const d=p?.data||{};closeModal();
   fg('representa','¿Qué representa el elemento principal?','Explica por qué lo escogieron.',txt('representa',d.representa,200),0)+
   fg('logo1','Primera idea del logo','El primer boceto, aunque no sea perfecto.',drop('logo1','Subir primera idea'),0)+
   fg('logo2','Bosquejo final del logo','Cómo quedó después de mejorarlo.',drop('logo2','Subir bosquejo final'),0))}
+ ${sec(8,'Redes sociales','Pega el enlace de tu perfil o página en cada red que uses. En la ficha se mostrará el logo de cada red y, al tocarlo, se abrirá tu enlace. Deja en blanco las que no uses.',REDES.map(r=>`<div class="rrow"><span class="soc sm" style="background:${r.bg}" title="${r.n}">${icon(r,22)}</span><input name="red_${r.k}" type="url" inputmode="url" class="inp" maxlength="200" placeholder="${r.k==='whatsapp'?'Número con indicativo o enlace':'Pega aquí el enlace'}" aria-label="Enlace de ${r.n}" value="${esc(d.redes?.[r.k]||'')}"></div>`).join(''))}
  </div><div class="fbar"><button type="button" class="btn-w hidden" id="back">Atrás</button><button type="button" class="btn" id="go2">Siguiente: tu marca</button><button type="button" class="btn hidden" id="save">Guardar propuesta</button></div></form>`);
  const f=$('#f'),val=n=>n==='materiales'?!!(f.querySelector('[name=materiales]:checked')||f.material_otro.value.trim()):f[n].value.trim().length>0;
  const upd=()=>{const ok=REQ.filter(([n])=>val(n)).length,pc=Math.round(ok/REQ.length*100);$('#pbar').style.width=pc+'%';$('#ptxt').textContent=pc===100?'¡Ficha completa! Ya puedes guardarla.':`Tu ficha va en ${pc} % · faltan ${REQ.length-ok} campo${REQ.length-ok===1?'':'s'} obligatorio${REQ.length-ok===1?'':'s'}`;
@@ -60,9 +62,10 @@ export function openForm(p,user,onSaved){const d=p?.data||{};closeModal();
  const check=s=>{let first=null;for(const [n,st] of REQ){if(st>s)continue;if(!val(n)){const g=f.querySelector(`[data-f=${n}]`);g.classList.add('bad');first=first||{n,st,g}}}
   if(first){step(first.st);setTimeout(()=>{first.g.scrollIntoView({block:'center',behavior:'smooth'});first.g.querySelector('input,textarea')?.focus({preventScroll:true})},120);toast(REQ.find(r=>r[0]===first.n)[2]);return false}return true};
  $('#go2').onclick=()=>{if(check(1))step(2)};$('#back').onclick=()=>step(1);
- $('#save').onclick=async()=>{if(!check(2))return;const g=n=>f[n].value.trim(),all=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),b=$('#save');
+ $('#save').onclick=async()=>{if(!check(2))return;const redes={},bad=[];REDES.forEach(r=>{const raw=f['red_'+r.k].value.trim();if(!raw)return;const u=normalizar(r.k,raw);u?redes[r.k]=u:bad.push(r.n)});if(bad.length){step(2);return toast('Revisa el enlace de '+bad[0]+': no parece válido.')}const g=n=>f[n].value.trim(),all=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),b=$('#save');
+  if(g('video')&&!/^https?:\/\//i.test(g('video'))){step(1);return toast('El enlace del video debe empezar por https://')}
   b.disabled=true;b.textContent='Guardando…';
-  try{const data={equipo:g('equipo'),fecha:g('fecha'),integrantes:[...f.querySelectorAll('[name=integrante]')].map(i=>i.value.trim()).filter(Boolean),problematica:g('problematica'),producto:g('producto'),materiales:all('materiales'),material_otro:g('material_otro'),derivado:g('derivado'),territorio:g('territorio'),video:g('video'),empresa:g('empresa'),oferta:g('oferta'),valores:[0,1,2].map(i=>g('valor'+i)),colores:[0,1,2].map(i=>({hex:f['hex'+i].value,desc:g('cdesc'+i)})),elementos:all('elementos'),representa:g('representa'),
+  try{const data={equipo:g('equipo'),redes,fecha:g('fecha'),integrantes:[...f.querySelectorAll('[name=integrante]')].map(i=>i.value.trim()).filter(Boolean),problematica:g('problematica'),producto:g('producto'),materiales:all('materiales'),material_otro:g('material_otro'),derivado:g('derivado'),territorio:g('territorio'),video:g('video'),empresa:g('empresa'),oferta:g('oferta'),valores:[0,1,2].map(i=>g('valor'+i)),colores:[0,1,2].map(i=>({hex:f['hex'+i].value,desc:g('cdesc'+i)})),elementos:all('elementos'),representa:g('representa'),
    bosquejo:await up(IM.bosquejo,user.id),logo1:await up(IM.logo1,user.id),logo2:await up(IM.logo2,user.id),fotos:await Promise.all(IM.fotos.map(it=>up(it,user.id)))};
    await saveProp(data,p?.id,user);closeModal();toast('¡Propuesta guardada!');onSaved()}
   catch(e){toast(e.message||'No se pudo guardar');b.disabled=false;b.textContent='Guardar propuesta'}}}
