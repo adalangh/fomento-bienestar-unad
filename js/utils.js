@@ -15,9 +15,11 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]'))closeModal();
  const z=e.target.closest('[data-lb]');if(z){const o=document.createElement('div');o.className='fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-3';o.innerHTML=`<img src="${esc(z.dataset.lb)}" class="max-h-full max-w-full rounded" alt="">`;o.onclick=()=>o.remove();document.body.append(o)}});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-export async function compress(file,max=1600,q=.82){
+export async function compress(file,max=1600,q=.82,square=false){
  if(!file.type.startsWith('image/')||file.type==='image/svg+xml')return file;
- try{const b=await createImageBitmap(file),r=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');
-  c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ try{const b=await createImageBitmap(file);let sx=0,sy=0,sw=b.width,sh=b.height;
+  if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
+  const r=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*r);c.height=Math.round(sh*r);
+  c.getContext('2d').drawImage(b,sx,sy,sw,sh,0,0,c.width,c.height);
   const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',q));if(!blob)return file;
   return new File([blob],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch{return file}}
